@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalScribe — 跨境社媒多语言文案本地化工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--surface3:#222233;
+  --border:#2a2a3d;--border-hover:#3d3d5c;
+  --text:#e8e8f0;--text-dim:#8888a8;--text-muted:#555570;
+  --accent:#6c5ce7;--accent-light:#a29bfe;--accent-glow:rgba(108,92,231,.15);
+  --green:#00b894;--green-glow:rgba(0,184,148,.12);
+  --orange:#fdcb6e;--orange-glow:rgba(253,203,110,.12);
+  --pink:#fd79a8;--pink-glow:rgba(253,121,168,.12);
+  --blue:#74b9ff;--red:#ff7675;
+  --radius:12px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::selection{background:var(--accent);color:#fff}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* HEADER */
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:.6rem;font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--pink));border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.logo span{color:var(--accent-light)}
+.header-actions{display:flex;align-items:center;gap:.75rem}
+.btn-api{background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:.4rem .9rem;border-radius:var(--radius-xs);cursor:pointer;font-size:.8rem;transition:var(--transition)}
+.btn-api:hover{border-color:var(--accent);color:var(--accent-light)}
+.btn-api.active{border-color:var(--green);color:var(--green);background:var(--green-glow)}
+
+/* LAYOUT */
+.main{max-width:1200px;margin:0 auto;padding:1.5rem 2rem 3rem}
+.hero{text-align:center;margin-bottom:2rem}
+.hero h1{font-size:1.6rem;font-weight:700;margin-bottom:.4rem;background:linear-gradient(135deg,var(--text),var(--accent-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--text-dim);font-size:.88rem;line-height:1.6}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:var(--transition)}
+.card:hover{border-color:var(--border-hover)}
+.card-title{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* INPUT PANEL */
+textarea{width:100%;min-height:180px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem;color:var(--text);font-size:.92rem;line-height:1.7;resize:vertical;font-family:inherit;transition:var(--transition)}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea::placeholder{color:var(--text-muted)}
+.char-count{text-align:right;font-size:.72rem;color:var(--text-muted);margin-top:.35rem}
+
+.controls{display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap}
+.control-group{flex:1;min-width:140px}
+.control-label{font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem}
+
+/* SELECT */
+.select-wrap{position:relative}
+.select-wrap select{width:100%;appearance:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);padding:.55rem 2rem .55rem .75rem;color:var(--text);font-size:.85rem;cursor:pointer;transition:var(--transition);font-family:inherit}
+.select-wrap select:focus{outline:none;border-color:var(--accent)}
+.select-wrap::after{content:'▾';position:absolute;right:.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none;font-size:.7rem}
+
+/* MODE TOGGLE */
+.mode-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);overflow:hidden;margin-top:.4rem}
+.mode-btn{flex:1;padding:.55rem .5rem;border:none;background:transparent;color:var(--text-dim);font-size:.8rem;cursor:pointer;transition:var(--transition);font-family:inherit;text-align:center}
+.mode-btn.active{background:var(--accent);color:#fff;font-weight:600}
+.mode-btn:not(.active):hover{color:var(--text);background:var(--surface3)}
+.mode-desc{font-size:.7rem;color:var(--text-muted);margin-top:.35rem;line-height:1.4}
+
+/* ACTION */
+.action-row{margin-top:1.25rem;display:flex;gap:.75rem;align-items:center}
+.btn-primary{flex:1;padding:.7rem 1.2rem;background:linear-gradient(135deg,var(--accent),#8b5cf6);border:none;border-radius:var(--radius-xs);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;transition:var(--transition);font-family:inherit}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(108,92,231,.35)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-secondary{padding:.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text-dim);font-size:.85rem;cursor:pointer;transition:var(--transition);font-family:inherit;white-space:nowrap}
+.btn-secondary:hover{border-color:var(--border-hover);color:var(--text)}
+
+/* DEMO CHIPS */
+.demo-chips{display:flex;gap:.4rem;margin-top:.75rem;flex-wrap:wrap}
+.demo-chip{padding:.3rem .65rem;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-size:.72rem;color:var(--text-dim);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.demo-chip:hover{border-color:var(--accent);color:var(--accent-light);background:var(--accent-glow)}
+
+/* OUTPUT */
+.output-area{min-height:180px}
+.output-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;color:var(--text-muted);text-align:center;gap:.6rem}
+.output-placeholder .icon{font-size:2rem;opacity:.4}
+.output-placeholder p{font-size:.82rem;line-height:1.5}
+.output-content{display:none}
+.output-content.visible{display:block}
+.output-text{font-size:.92rem;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.output-text .highlight{color:var(--accent-light)}
+.output-divider{height:1px;background:var(--border);margin:1rem 0}
+.output-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:.5rem;font-weight:600}
+.hashtag-list{display:flex;gap:.35rem;flex-wrap:wrap}
+.hashtag{padding:.25rem .6rem;background:var(--accent-glow);border:1px solid rgba(108,92,231,.25);border-radius:20px;font-size:.75rem;color:var(--accent-light)}
+.output-actions{display:flex;gap:.5rem;margin-top:1rem}
+.btn-copy{padding:.45rem .9rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text-dim);font-size:.78rem;cursor:pointer;transition:var(--transition);font-family:inherit;display:flex;align-items:center;gap:.35rem}
+.btn-copy:hover{border-color:var(--green);color:var(--green)}
+.btn-copy.copied{border-color:var(--green);color:var(--green);background:var(--green-glow)}
+
+/* LOADING */
+.loading{display:none;text-align:center;padding:2rem}
+.loading.active{display:block}
+.loading-dots{display:flex;justify-content:center;gap:.4rem}
+.loading-dots span{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:bounce .6s ease-in-out infinite}
+.loading-dots span:nth-child(2){animation-delay:.15s}
+.loading-dots span:nth-child(3){animation-delay:.3s}
+.loading-text{font-size:.78rem;color:var(--text-muted);margin-top:.6rem}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* API MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;width:90%;max-width:440px;box-shadow:var(--shadow)}
+.modal h3{font-size:1rem;margin-bottom:.3rem}
+.modal p{font-size:.78rem;color:var(--text-dim);margin-bottom:1rem;line-height:1.5}
+.modal input{width:100%;padding:.6rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-xs);color:var(--text);font-size:.85rem;font-family:monospace;margin-bottom:.5rem;transition:var(--transition)}
+.modal input:focus{outline:none;border-color:var(--accent)}
+.modal-actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+.modal-actions button{padding:.5rem 1rem;border-radius:var(--radius-xs);font-size:.82rem;cursor:pointer;transition:var(--transition);font-family:inherit;border:1px solid var(--border)}
+.modal-actions .cancel{background:var(--surface2);color:var(--text-dim)}
+.modal-actions .save{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+/* BILINGUAL COMPARE */
+.bilingual{margin-top:1rem}
+.bilingual-pair{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.75rem}
+.bilingual-pair .label-zh{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.3rem}
+.bilingual-pair .text-zh{font-size:.85rem;color:var(--text-dim);line-height:1.6}
+.bilingual-pair .text-target{font-size:.9rem;color:var(--text);line-height:1.6;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--border)}
+
+/* FOOTER */
+.footer{text-align:center;padding:2rem;color:var(--text-muted);font-size:.72rem;border-top:1px solid var(--border);margin-top:2rem}
+.footer a{color:var(--accent-light);text-decoration:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--green);color:var(--green);padding:.5rem 1.2rem;border-radius:var(--radius-xs);font-size:.8rem;transition:transform .3s ease;z-index:300;pointer-events:none}
+.toast.visible{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🌐</div>
+      <span>Global</span>Scribe
+    </div>
+    <div class="header-actions">
+      <button class="btn-api" id="btnApiConfig" onclick="openApiModal()">🔑 API Key</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <h1>跨境社媒多语言文案本地化</h1>
+    <p>中文种草文案 → 英语 / 西班牙语社媒本地化 · 区分品牌广告语体 & 达人口语种草语体</p>
+  </section>
+
+  <div class="grid">
+    <!-- LEFT: INPUT -->
+    <div class="card" id="inputCard">
+      <div class="card-title"><span class="dot"></span>输入中文文案</div>
+      <textarea id="inputText" placeholder="在这里粘贴或输入你的中文种草文案...&#10;&#10;例如：这款面霜真的绝了！熬夜党救星，第二天起来皮肤水润透亮，姐妹们冲！" oninput="updateCharCount()"></textarea>
+      <div class="char-count" id="charCount">0 字</div>
+
+      <div class="controls">
+        <div class="control-group">
+          <div class="control-label">目标语言</div>
+          <div class="select-wrap">
+            <select id="targetLang">
+              <option value="en">🇺🇸 English 英语</option>
+              <option value="es">🇪🇸 Español 西班牙语</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">输出风格</div>
+          <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="official" onclick="switchMode('official',this)">📢 Official</button>
+            <button class="mode-btn" data-mode="creator" onclick="switchMode('creator',this)">🎬 Creator</button>
+          </div>
+          <div class="mode-desc" id="modeDesc">品牌正式广告文案 · 独立站 / 信息流广告</div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-primary" id="btnTranslate" onclick="doTranslate()">✨ 生成本地化文案</button>
+        <button class="btn-secondary" onclick="clearAll()">清空</button>
+      </div>
+
+      <div class="demo-chips">
+        <span style="font-size:.72rem;color:var(--text-muted);line-height:1.8">示例:</span>
+        <span class="demo-chip" onclick="loadDemo(0)">🧴 面霜种草</span>
+        <span class="demo-chip" onclick="loadDemo(1)">👜 包包种草</span>
+        <span class="demo-chip" onclick="loadDemo(2)">🍵 茶饮推荐</span>
+        <span class="demo-chip" onclick="loadDemo(3)">🎧 耳机测评</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="card" id="outputCard">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>本地化输出</div>
+
+      <div class="output-placeholder" id="outputPlaceholder">
+        <div class="icon">📝</div>
+        <p>输入文案后点击「生成本地化文案」<br>或点击上方示例快速体验</p>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="loading-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="loading-text">AI 正在进行本地化翻译与风格适配...</div>
+      </div>
+
+      <div class="output-content" id="outputContent">
+        <div class="output-label" id="outputModeLabel">📢 Official Brand Copy</div>
+        <div class="bilingual" id="bilingualOutput"></div>
+        <div class="output-divider"></div>
+        <div class="output-label">Hashtag 推荐</div>
+        <div class="hashtag-list" id="hashtagOutput"></div>
+        <div class="output-actions">
+          <button class="btn-copy" onclick="copyOutput('translated')">📋 复制译文</button>
+          <button class="btn-copy" onclick="copyOutput('full')">📋 复制全部</button>
+          <button class="btn-copy" onclick="copyOutput('hashtags')">📋 复制标签</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  GlobalScribe · 跨境社媒多语言文案本地化工具
+</footer>
+
+<!-- API MODAL -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <h3>🔑 API 设置</h3>
+    <p>支持 OpenAI 兼容接口（OpenAI / DeepSeek / Moonshot / 通义千问等）。不填则使用本地演示模式。</p>
+    <input id="apiUrl" type="text" placeholder="API Endpoint (例: https://api.openai.com/v1/chat/completions)">
+    <input id="apiKey" type="password" placeholder="API Key (sk-...)">
+    <input id="apiModel" type="text" placeholder="模型名称 (例: gpt-4o-mini)">
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeApiModal()">取消</button>
+      <button class="save" onclick="saveApiConfig()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== STATE ==========
+let currentMode = 'official';
+let lastResult = null;
+
+const API_CONFIG_KEY = 'localizer_api_config';
+function getApiConfig() {
+  try { return JSON.parse(localStorage.getItem(API_CONFIG_KEY)) || {}; } catch { return {}; }
+}
+function setApiConfig(cfg) { localStorage.setItem(API_CONFIG_KEY, JSON.stringify(cfg)); }
+
+// ========== DEMOS ==========
+const demos = [
+  {
+    zh: "这款面霜真的绝了！熬夜党救星，第二天起来皮肤水润透亮，姐妹们冲！",
+    mode: "creator", lang: "en"
+  },
+  {
+    zh: "经典菱格链条包，头层牛皮，做工精致，通勤约会百搭，送礼自用都超有面儿！",
+    mode: "official", lang: "en"
+  },
+  {
+    zh: "这家宝藏茶室的龙井真的是一绝，入口回甘，香气馥郁，配着桂花糕，人生圆满了～",
+    mode: "creator", lang: "en"
+  },
+  {
+    zh: "主动降噪太强了！地铁上完全隔绝噪音，音质通透，续航40小时，运动通勤都合适。",
+    mode: "creator", lang: "en"
+  }
+];
+
+function loadDemo(i) {
+  const d = demos[i];
+  document.getElementById('inputText').value = d.zh;
+  document.getElementById('targetLang').value = d.lang;
+  switchMode(d.mode, document.querySelector(`[data-mode="${d.mode}"]`));
+  updateCharCount();
+  doTranslate();
+}
+
+// ========== UI HELPERS ==========
+function updateCharCount() {
+  const len = document.getElementById('inputText').value.length;
+  document.getElementById('charCount').textContent = len + ' 字';
+}
+
+function switchMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('modeDesc').textContent = mode === 'official'
+    ? '品牌正式广告文案 · 独立站 / 信息流广告 / 品牌公告'
+    : '达人口语文案 · TikTok/Reels 短视频口播 / 种草笔记';
+}
+
+function clearAll() {
+  document.getElementById('inputText').value = '';
+  updateCharCount();
+  document.getElementById('outputContent').classList.remove('visible');
+  document.getElementById('outputPlaceholder').style.display = 'flex';
+  document.getElementById('loading').classList.remove('active');
+  lastResult = null;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 2000);
+}
+
+// ========== API MODAL ==========
+function openApiModal() {
+  const cfg = getApiConfig();
+  document.getElementById('apiUrl').value = cfg.url || '';
+  document.getElementById('apiKey').value = cfg.key || '';
+  document.getElementById('apiModel').value = cfg.model || '';
+  document.getElementById('apiModal').classList.add('active');
+  updateApiBtn();
+}
+function closeApiModal() { document.getElementById('apiModal').classList.remove('active'); }
+function saveApiConfig() {
+  setApiConfig({
+    url: document.getElementById('apiUrl').value.trim(),
+    key: document.getElementById('apiKey').value.trim(),
+    model: document.getElementById('apiModel').value.trim()
+  });
+  closeApiModal();
+  updateApiBtn();
+  showToast('✅ API 配置已保存');
+}
+function updateApiBtn() {
+  const cfg = getApiConfig();
+  const btn = document.getElementById('btnApiConfig');
+  if (cfg.key) { btn.classList.add('active'); btn.textContent = '✅ API 已配置'; }
+  else { btn.classList.remove('active'); btn.textContent = '🔑 API Key'; }
+}
+updateApiBtn();
+
+// ========== PROMPTS ==========
+function buildSystemPrompt(lang, mode) {
+  const langName = lang === 'en' ? 'English' : 'Spanish';
+  const langEmoji = lang === 'en' ? '🇺🇸' : '🇪🇸';
+
+  if (mode === 'official') {
+    return `You are an expert cross-border e-commerce copywriter specializing in ${langName} social media advertising localization.
+
+TASK: Localize the given Chinese product copy into ${langEmoji} ${langName} for official brand advertising.
+
+STYLE RULES (Official Brand Ad):
+- Professional, polished, brand-voice tone
+- Suitable for standalone e-commerce sites, feed ads, brand announcements
+- Use persuasive marketing language with clear value propositions
+- Maintain brand premium feel; avoid slang or overly casual expressions
+- Use action-oriented CTAs (Shop now, Discover, Elevate your...)
+- Grammar must be flawless, sentence structure clean
+- Localize cultural references for ${langName}-speaking markets
+- Adapt measurements, idioms, and expressions naturally
+
+OUTPUT FORMAT:
+Return ONLY a JSON object (no markdown, no code fences):
+{
+  "translated": "the localized ${langName} copy",
+  "hashtags": ["hashtag1", "hashtag2", "hashtag3", "hashtag4", "hashtag5"],
+  "notes": "brief note on key localization choices made"
+}`;
+  } else {
+    return `You are a ${langName}-speaking social media creator who specializes in product reviews and lifestyle content for TikTok, Instagram Reels, and YouTube Shorts.
+
+TASK: Localize the given Chinese product copy into ${langEmoji} ${langName} creator/influencer vlog style.
+
+STYLE RULES (Creator Vlog / Influencer):
+- Casual, conversational, like talking to a friend
+- Use natural spoken ${langName} with contractions (I'm, it's, can't, etc.)
+- Include internet slang, filler words, emphasis markers (like: honestly, no cap, I swear, literally, omg, bestie, obsessed with...)
+- Short punchy sentences mixed with longer excited rants
+- Emotion-heavy: show genuine excitement, surprise, satisfaction
+- Sound like someone actually using the product, not reading an ad
+- Use emoji naturally in the text (not too many, but authentic)
+- For Spanish: use Latin American informal tone, natural colloquialisms, regional warmth
+- Include platform-native expressions (TikTok lingo, trending phrases)
+
+OUTPUT FORMAT:
+Return ONLY a JSON object (no markdown, no code fences):
+{
+  "translated": "the localized ${langName} creator-style copy",
+  "hashtags": ["hashtag1", "hashtag2", "hashtag3", "hashtag4", "hashtag5", "hashtag6", "hashtag7"],
+  "notes": "brief note on key localization choices made"
+}`;
+  }
+}
+
+function buildUserPrompt(zhText) {
+  return `请将以下中文种草/种草文案本地化为指定语言和风格：\n\n"${zhText}"`;
+}
+
+// ========== DEMO RESPONSES ==========
+function getDemoResponse(zhText, lang, mode) {
+  const isEn = lang === 'en';
+
+  if (zhText.includes('面霜')) {
+    if (mode === 'official') {
+      return isEn ? {
+        translated: "Discover the nighttime recovery cream that's transforming late-night routines. Our advanced moisturizing formula works while you rest — wake up to visibly hydrated, luminous skin. Formulated with hyaluronic acid and niacinamide for deep overnight renewal. Because your skin deserves to glow, even after those long nights.",
+        hashtags: ["#SkincareRoutine", "#NightCream", "#GlowingSkin", "#SkincareEssentials", "#BeautyInnovation"],
+        notes: "Localized '熬夜党救星' as 'nighttime recovery cream' to maintain brand professionalism. Removed casual Chinese internet slang and adapted to premium skincare advertising tone for Western markets."
+      } : {
+        translated: "Descubre la crema nocturna de recuperación que está transformando las rutinas de noche. Nuestra fórmula hidratante avanzada funciona mientras descansas — despierta con una piel visiblemente hidratada y luminosa. Formulada con ácido hialurónico y niacinamida para una renovación profunda nocturna. Porque tu piel merece brillar, incluso después de esas noches largas.",
+        hashtags: ["#RutinaDeCuidado", "#CremaNocturna", "#PielLuminosa", "#Belleza", "#SkincareEspañol"],
+        notes: "Adapted to Latin American Spanish with premium skincare brand voice. Used 'despierta' for natural flow and culturally relevant beauty expressions."
+      };
+    } else {
+      return isEn ? {
+        translated: "okay this cream is literally INSANE 🤯 i'm a chronic night owl and my skin was looking so dull and tired... tried this for like a week and i woke up looking DIFFERENT. like plump, glowy, hydrated af. no cap this is the救星 (savior) for anyone who stays up too late. run don't walk besties 🏃‍♀️💨",
+        hashtags: ["#SkincareReview", "#NightOwlSkin", "#HonestReview", "#HolyGrailSkincare", "#GlowUp", "#TikTokMadeMeBuyIt", "#SkincareObsessed"],
+        notes: "Kept '救星 (savior)' as a playful cultural reference. Used authentic TikTok creator voice with slang (literally, no cap, af), casual run-on sentences, and genuine excitement. Added emoji naturally."
+      } : {
+        translated: "en serio esta crema es una LOCURA 🤯 yo que soy de las que no duermen NUNCA y mi piel se veía tan opaca... la empecé a usar como por una semana y me desperté distinta. como hidratada, con ese glow, súper fresca. no les miento amigas, esto es lo que necesitan todas las que se quedan despiertas hasta tarde. corran no caminen 💨",
+        hashtags: ["#ReseñaDeSkincare", "#PielGlow", "#ReseñaHonest", "#LoMejorDeSkincare", "#TikTokSkincare", "#CuidadoFacial", "#SkincareLatina"],
+        notes: "Used casual Latin American Spanish with authentic influencer tone. 'no les miento amigas' is a natural creator expression. Kept excitement level high with colloquial phrasing."
+      };
+    }
+  }
+
+  if (zhText.includes('菱格') || zhText.includes('链条包')) {
+    if (mode === 'official') {
+      return isEn ? {
+        translated: "Timeless elegance, reimagined. Our signature quilted chain bag is crafted from premium full-grain leather, designed for the modern woman who moves effortlessly from boardroom to evening soiree. Meticulous craftsmanship meets versatile sophistication — the perfect statement piece for every occasion.",
+        hashtags: ["#LuxuryBags", "#QuiltedBag", "#LeatherGoods", "#TimelessElegance", "#FashionEssentials"],
+        notes: "Localized '通勤约会百搭' into 'boardroom to evening soiree' for Western luxury context. '送礼自用都超有面儿' adapted to premium brand voice emphasizing craftsmanship."
+      } : {
+        translated: "Elegancia atemporal, reinventada. Nuestra icónica bandera acolchada con cadena está confeccionada en cuero premium de primera calidad, diseñada para la mujer moderna que transita sin esfuerzo de la oficina a una velada elegante. Artesanía meticulosa con sofisticación versátil — la pieza perfecta para cada ocasión.",
+        hashtags: ["#BolsosDeLujo", "#BolsaAcolchada", "#CueroPremium", "#EleganciaModerna", "#ModaFemenina"],
+        notes: "Adapted to Latin American luxury fashion tone. Used natural Spanish expressions for premium positioning."
+      };
+    } else {
+      return isEn ? {
+        translated: "ok so I just got this quilted chain bag and I'm OBSESSED 😍 the leather quality is giving luxury luxury, like you can literally feel the quality. goes with everything — work, date night, brunch, literally whatever. if you're looking for that one bag that does it ALL this is it. the girls are gonna ask where it's from I promise 💅",
+        hashtags: ["#BagReview", "#LeatherBag", "#FashionFinds", "#OOTD", "#WhatIsInMyBag", "#HandbagObsessed", "#StyleInspo"],
+        notes: "Used 'giving luxury luxury' — trending TikTok expression. Casual creator voice with authentic excitement and social proof elements."
+      } : {
+        translated: "amigas acabo de recibir esta bandera acolchada con cadena y ESTOY ENAMORADA 😍 la calidad del cuero es de lujo lujo, se siente la calidad. combina con todo — trabajo, cita, brunch, lo que sea. si están buscando ESA bolta que sirva para todo esta es. las amigas van a preguntar de dónde es, les prometo 💅",
+        hashtags: ["#ReseñaBolsos", "#BolsaDeCuero", "#FashionFinds", "#OutfitDelDía", "#BolsosDeModa", "#EstiloFemenino", "#ComprasEnLínea"],
+        notes: "Used Latin American slang 'ESTOY ENAMORADA' for genuine excitement. Natural conversational Spanish with influencer energy."
+      };
+    }
+  }
+
+  if (zhText.includes('龙井') || zhText.includes('茶')) {
+    if (mode === 'official') {
+      return isEn ? {
+        translated: "Experience the art of Chinese tea culture. Our hand-selected Longjing green tea delivers a refined, mellow flavor with a naturally sweet finish. Paired with our artisan osmanthus cake, this curated tea experience brings centuries of tradition to your modern lifestyle. Savor the moment.",
+        hashtags: ["#ChineseTea", "#LongjingTea", "#TeaCulture", "#ArtisanTea", "#TeaLovers"],
+        notes: "Localized '宝藏茶室' as premium tea experience. Adapted cultural references for Western tea appreciation audience."
+      } : {
+        translated: "Experimenta el arte de la cultura del té chino. Nuestro té verde Longjing seleccionado a mano ofrece un sabor refinado y suave con un final naturalmente dulce. Acompañado de nuestro pastel artesanal de osmanthus, esta experiencia de té curada lleva siglos de tradición a tu estilo de vida moderno. Saborea el momento.",
+        hashtags: ["#TéChino", "#Longjing", "#CulturaDelTé", "#TéArtesanal", "#AmantesDelTé"],
+        notes: "Adapted to Spanish-speaking tea enthusiasts with premium cultural positioning."
+      };
+    } else {
+      return isEn ? {
+        translated: "y'all I found the most hidden gem tea spot 🍵 this longjing tea is actually *chef's kiss* — like it hits different. so smooth, the aftertaste is this gorgeous sweetness that just keeps going. paired it with their osmanthus cake and I literally ascended to another dimension ✨ this is peak contentment honestly",
+        hashtags: ["#TeaTime", "#HiddenGems", "#LongjingTea", "#TeaReview", "#FoodieFinds", "#TeaTok", "#CozyVibes"],
+        notes: "Used 'hits different' and 'chef's kiss' — authentic creator expressions. 'Ascended to another dimension' captures the exaggerated excitement style of vloggers."
+      } : {
+        translated: "chicas encontré el lugar de té más escondido del mundo 🍵 este té longjing de verdad que ESTÁ en otro nivel — como súper suave, con un aftertaste dulce que no para. lo pedí con su pastel de osmanthus y literalmente me fui al otro plano ✨ esto es pura paz les juro",
+        hashtags: ["#HoraDelTé", "#TésEscondidos", "#Longjing", "#ReseñaDeComida", "#Gastronomía", "#TikTokEspaña", "#MomentosDeCalma"],
+        notes: "Captured authentic Latin American casual food review tone. 'ESTÁ en otro nivel' is natural enthusiastic expression."
+      };
+    }
+  }
+
+  // DEFAULT: Headphones
+  if (mode === 'official') {
+    return isEn ? {
+      translated: "Experience silence on demand. Our active noise-cancelling headphones deliver crystal-clear audio with up to 40 hours of continuous playback. Whether commuting or exercising, enjoy immersive sound quality that adapts to your lifestyle. Engineered for those who refuse to compromise.",
+      hashtags: ["#NoiseCancelling", "#AudioTech", "#WirelessHeadphones", "#SoundQuality", "#TechEssentials"],
+      notes: "Localized '地铁上完全隔绝噪音' as 'silence on demand' for professional brand messaging. Adapted lifestyle references for global market."
+    } : {
+      translated: "Experimenta el silencio bajo demanda. Nuestros audífonos con cancelación de ruido activa ofrecen un audio cristalino con hasta 40 horas de reproducción continua. Ya sea en el transporte o haciendo ejercicio, disfruta de una calidad de sonido inmersiva que se adapta a tu estilo de vida. Diseñados para quienes no aceptan compromisos.",
+      hashtags: ["#CancelaciónDeRuido", "#AudioTech", "#AudífonosInalámbricos", "#CalidadDeSonido", "#TecnologíaEssential"],
+      notes: "Used 'audífonos' (Latin American Spanish) instead of 'auriculares'. Professional tech product positioning."
+    };
+  } else {
+    return isEn ? {
+      translated: "ok the noise cancelling on these is actually CRAZY 🎧 I wear them on the subway every day and I literally can't hear anything around me. the sound quality is so clear and crisp, and 40 HOUR battery life?? I only charge them once a week 😭 whether you're working out or just commuting these are it. best purchase I've made this year no question 🫡",
+      hashtags: ["#HeadphoneReview", "#NoiseCancelling", "#TechReview", "#DailyEssentials", "#AudioLovers", "#TikTokTech", "#CommuterLife"],
+      notes: "Captured authentic daily vlogger excitement. Used 'actually CRAZY' and emotional emphasis common in tech creator reviews."
+    } : {
+      translated: "la cancelación de ruido de estos es una LOCURA 🎧 los uso todos los días en el metro y literalmente no escucho nada de alrededor. la calidad de sonido súper clara y nítida, y 40 HORAS de batería?? solo los cargo una vez a la semana 😭 ya sea para hacer ejercicio o ir al trabajo estos son los indicados. mejor compra del año sin duda 🫡",
+      hashtags: ["#ReseñaAudífonos", "#CancelaciónDeRuido", "#TechReview", "#EsencialesDiarios", "#AudioLovers", "#TikTokTech", "#CommuterLife"],
+      notes: "Used authentic Latin American tech review tone with natural enthusiasm and colloquial expressions."
+    };
+  }
+}
+
+// ========== TRANSLATE ==========
+async function doTranslate() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) { showToast('⚠️ 请先输入中文文案'); return; }
+
+  const lang = document.getElementById('targetLang').value;
+  const cfg = getApiConfig();
+
+  // Show loading
+  document.getElementById('outputPlaceholder').style.display = 'none';
+  document.getElementById('outputContent').classList.remove('visible');
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('btnTranslate').disabled = true;
+
+  let result;
+
+  if (cfg.key && cfg.url) {
+    // Real API call
+    try {
+      result = await callApi(text, lang, currentMode, cfg);
+    } catch (err) {
+      console.error('API Error:', err);
+      showToast('❌ API 调用失败，使用演示模式');
+      result = getDemoResponse(text, lang, currentMode);
+    }
+  } else {
+    // Demo mode with simulated delay
+    await new Promise(r => setTimeout(r, 1200 + Math.random() * 800));
+    result = getDemoResponse(text, lang, currentMode);
+  }
+
+  lastResult = { ...result, input: text, lang, mode: currentMode };
+  renderOutput(result, lang, currentMode);
+
+  document.getElementById('loading').classList.remove('active');
+  document.getElementById('outputContent').classList.add('visible');
+  document.getElementById('btnTranslate').disabled = false;
+}
+
+async function callApi(text, lang, mode, cfg) {
+  const systemPrompt = buildSystemPrompt(lang, mode);
+  const userPrompt = buildUserPrompt(text);
+
+  const response = await fetch(cfg.url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${cfg.key}`
+    },
+    body: JSON.stringify({
+      model: cfg.model || 'gpt-4o-mini',
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt }
+      ],
+      temperature: 0.7,
+      max_tokens: 1500
+    })
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`API ${response.status}: ${errText}`);
+  }
+
+  const data = await response.json();
+  const content = data.choices?.[0]?.message?.content || '';
+
+  // Parse JSON from response
+  let cleaned = content.trim();
+  // Remove markdown code fences if present
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  
+  const parsed = JSON.parse(cleaned);
+  return {
+    translated: parsed.translated || '',
+    hashtags: parsed.hashtags || [],
+    notes: parsed.notes || ''
+  };
+}
+
+function renderOutput(result, lang, mode) {
+  const langLabel = lang === 'en' ? '🇺🇸 English' : '🇪🇸 Español';
+  const modeLabel = mode === 'official'
+    ? '📢 Official Brand Copy'
+    : '🎬 Creator Vlog Style';
+
+  document.getElementById('outputModeLabel').textContent = `${modeLabel} · ${langLabel}`;
+
+  // Bilingual display
+  const inputText = document.getElementById('inputText').value.trim();
+  const pairs = inputText.split(/\n+/).filter(s => s.trim());
+  const targets = result.translated.split(/\n+/).filter(s => s.trim());
+
+  let html = '';
+  // If single paragraph, show as one pair
+  if (pairs.length <= 1 && targets.length <= 1) {
+    html = `
+      <div class="bilingual-pair">
+        <div class="label-zh">🇨🇳 中文原文</div>
+        <div class="text-zh">${escHtml(pairs[0] || inputText)}</div>
+        <div class="text-target">${escHtml(targets[0] || result.translated)}</div>
+      </div>`;
+  } else {
+    // Multi-paragraph: pair them up
+    const maxLen = Math.max(pairs.length, targets.length);
+    for (let i = 0; i < maxLen; i++) {
+      html += `
+      <div class="bilingual-pair">
+        <div class="label-zh">🇨🇳 中文原文</div>
+        <div class="text-zh">${escHtml(pairs[i] || '—')}</div>
+        <div class="text-target">${escHtml(targets[i] || '—')}</div>
+      </div>`;
+    }
+  }
+
+  // Add notes if present
+  if (result.notes) {
+    html += `<div style="margin-top:.5rem;padding:.6rem .8rem;background:var(--surface2);border-radius:var(--radius-xs);font-size:.75rem;color:var(--text-muted);line-height:1.5">💡 <strong>本地化说明：</strong>${escHtml(result.notes)}</div>`;
+  }
+
+  document.getElementById('bilingualOutput').innerHTML = html;
+
+  // Hashtags
+  const hashtags = result.hashtags || [];
+  document.getElementById('hashtagOutput').innerHTML = hashtags.map(h =>
+    `<span class="hashtag">${escHtml(h)}</span>`
+  ).join('');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ========== COPY ==========
+function copyOutput(type) {
+  if (!lastResult) return;
+  let text = '';
+
+  if (type === 'translated') {
+    text = lastResult.translated;
+  } else if (type === 'hashtags') {
+    text = (lastResult.hashtags || []).join(' ');
+  } else {
+    // Full: translated + hashtags
+    text = lastResult.translated + '\n\n' + (lastResult.hashtags || []).join(' ');
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✅ 已复制到剪贴板');
+    // Flash the button
+    document.querySelectorAll('.btn-copy').forEach(b => {
+      b.classList.add('copied');
+      setTimeout(() => b.classList.remove('copied'), 1500);
+    });
+  }).catch(() => {
+    showToast('❌ 复制失败，请手动选择');
+  });
+}
+
+// ========== INIT ==========
+document.getElementById('inputText').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    doTranslate();
+  }
+});
+</script>
+</body>
+</html>
