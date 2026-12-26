@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
+<meta name="theme-color" content="#131b3e">
+<title>凌晨两点便利店 · 雨夜来客</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root{--ink:#11152c;--panel:#202942;--edge:#8296b8;--butter:#ffda79;--mint:#93e3c7;--soft:#c5d1e6;--font:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--num:Menlo,"Courier New",monospace}
+body{margin:0;background:#101631;color:#fff7e6;font:600 16px/1.45 var(--font);overflow:hidden;user-select:none}
+button{border:0;padding:0;color:inherit;font:inherit;cursor:pointer;background:transparent;position:relative;transition:filter .12s,transform .12s}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}button:active{transform:translateY(2px)}button:disabled{opacity:.45;cursor:default;transform:none}
+:focus-visible{outline:3px solid #ffcd57;outline-offset:5px}
+canvas{image-rendering:pixelated;display:block}#world{position:absolute;inset:0;width:100%;height:100%}
+#game{height:100dvh;width:100%;position:relative;overflow:hidden;isolation:isolate}
+h1,h2,p{margin:0}.visually{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#hud,#desk{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:clamp(12px,1.3vw,22px);width:min(94%,1680px);z-index:2}
+#hud{top:max(3.7vh,env(safe-area-inset-top));height:clamp(47px,4.1vw,65px)}
+.box,.btn,.sub{--fill:#202943;--rim:#8193b1;--low:#141931;--stroke:3px;background:var(--fill);border:var(--stroke) solid var(--rim);box-shadow:inset 0 -4px var(--low),inset 0 2px #ffffff12,0 0 0 3px #0d132b,0 5px 0 3px #090f28aa;border-radius:9px}
+.box{background:linear-gradient(180deg,#283350fa,#1b233cfb)}
+#hud>*{display:flex;align-items:center;justify-content:center;padding:0 clamp(13px,1.3vw,24px) 3px;gap:clamp(9px,.85vw,16px);white-space:nowrap}
+#hud .ctrl{padding:0 0 3px;aspect-ratio:1;height:100%}
+#hud .night{color:var(--butter);letter-spacing:1px}#hud .sp{height:49%;width:2px;background:#57637f;margin:0 .28vw}
+#hud{font-size:clamp(16px,1.38vw,23px);text-shadow:0 2px #0e142c}
+#hud .money{margin-right:auto;color:var(--butter)}#hud .ico{width:clamp(27px,2.25vw,38px)}
+.num{font-family:var(--num);font-weight:900;letter-spacing:.02em;font-size:1.17em}
+#clock{font-size:1.27em}#weather{font-size:.91em}
+#desk{width:min(89%,1360px);bottom:max(4.8vh,env(safe-area-inset-bottom));height:clamp(112px,9.2vw,148px);gap:clamp(16px,1.7vw,30px)}
+#dialogue{display:flex;flex:1;align-items:center;padding:clamp(10px,1vw,18px) clamp(15px,1.6vw,28px) clamp(13px,1.2vw,22px) clamp(11px,1vw,17px);gap:clamp(13px,1.5vw,26px);min-width:0;border-color:#a8b7cd}
+#portrait{height:100%;aspect-ratio:1;border:2px solid #080e23;outline:2px solid #67799c;border-radius:4px;background:#7478a0}
+.words{flex:1;min-width:0}#who{font-size:clamp(16px,1.33vw,23px);color:var(--butter);line-height:1.4;margin-bottom:.35em;letter-spacing:1px}
+#line{font-size:clamp(16px,1.36vw,23px);font-weight:500;letter-spacing:.015em;text-wrap:pretty}#line strong{color:#ffe092;font-weight:700}
+.btn,.sub{display:inline-flex;justify-content:center;align-items:center;gap:10px;white-space:nowrap;min-height:46px;padding:8px 19px 11px;font-size:17px;font-weight:800;border-radius:7px;box-shadow:inset 0 -4px var(--low), inset 0 3px #fff3,0 0 0 2px var(--ink),0 3px 0 2px #0a112a}
+.btn{--fill:#ffd36e;--rim:#fff1a9;--low:#dc8a3f;color:#452a2c;text-shadow:0 1px #ffe9ac}
+.sub{--fill:#364365;--low:#24304b;--rim:#677d9e}
+#act{font-size:clamp(17px,1.5vw,25px);min-height:58%;padding-inline:clamp(13px,1.5vw,30px);gap:.45em;letter-spacing:.03em}
+#act .ico{width:1.3em}#act .num{font-size:1.12em}
+#tools{display:flex;gap:clamp(11px,1.1vw,19px);align-items:stretch}
+.tool{display:flex;align-items:center;justify-content:center;gap:5%;flex-direction:column;width:clamp(91px,7.55vw,126px);font-size:clamp(16px,1.27vw,21px);letter-spacing:.1em;text-indent:.1em;text-shadow:0 2px #0d132b;padding-bottom:4px}
+.tool .ico{width:52%;filter:drop-shadow(0 3px #121830)}.ico{aspect-ratio:1;width:32px;flex:none}
+#tip{position:absolute;top:15%;left:50%;transform:translateX(-50%);background:#151b36f5;border:2px solid #9dacc3;border-radius:6px;padding:10px 20px;box-shadow:0 3px 0 #090d24;opacity:0;transition:opacity .18s;pointer-events:none;z-index:4;white-space:nowrap;color:#ffdb80;max-width:95%}
+#tip.show{opacity:1}
+dialog{width:min(524px,93vw);max-width:96vw;max-height:91dvh;color:inherit;margin:auto;padding:22px 25px 26px;overflow:auto;scrollbar-width:thin;scrollbar-color:#657795 #1e2745}
+dialog::backdrop{background:#080d25ab;backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .15s ease-out;background:linear-gradient(180deg,#283350,#1b233c)}
+@keyframes pop{from{transform:scale(.97);opacity:.3}}
+.head,.row,.foot,.hgroup{display:flex;align-items:center;gap:12px}.head{justify-content:space-between;padding-bottom:13px;border-bottom:2px solid #54617e;margin-bottom:14px}
+.head h2{font-size:22px;color:var(--butter);letter-spacing:1px}.close{font:700 28px/1 var(--num);color:var(--soft);padding:4px}
+.row{min-height:58px;border-bottom:1px solid #ffffff1a}.row .ico{width:40px}
+.item{flex:1}.muted,small{font-size:14px;color:#becce2;font-weight:500}.stock{white-space:nowrap;color:#a8dccb}.warn{color:#ffad8a}
+.step{display:flex;align-items:center;justify-content:space-between;gap:7px;font:800 17px var(--num);min-width:108px}.step button{width:34px;height:32px;border:2px solid #7384a3;background:#354261;box-shadow:0 2px #121733;border-radius:5px;font-size:22px}
+.foot{margin-top:20px;justify-content:space-between}.foot .btn:only-child{width:100%}.sum{font-size:20px;color:var(--butter);font-weight:800}
+.info{line-height:1.85;color:#dae4ef;margin-top:12px;font-weight:500}.info b{color:var(--butter)}.center{text-align:center}
+#pour{margin:20px auto;width:106px;height:120px;position:relative;border:6px solid #fff1d2;clip-path:polygon(0 0,100% 0,89% 100%,11% 100%);background:#fff1d2;box-shadow:0 0 0 4px var(--ink)}
+#coffeeFill{position:absolute;bottom:0;height:0;width:100%;background:#924d35;border-top:8px solid #e6a264}
+#target{position:absolute;bottom:62%;height:23%;background:#50d99da1;border-block:2px dashed #199577;width:100%}
+#pour:after{content:'☕︎';position:absolute;width:100%;text-align:center;bottom:9px;color:#4c2c31;font:32px/1.2 serif}
+#catPic{width:116px;margin:0 auto 10px}.slip{font:600 16px/1.9 var(--num),var(--font)}
+.slip div{display:flex;justify-content:space-between}.dash{border-top:2px dashed #657493;margin:10px 0}
+.sales{display:grid;grid-template-columns:1fr 1fr;gap:9px 24px;margin:10px 0 14px}.sales div{display:flex;align-items:center;gap:8px;font-size:15px}.sales b{margin-left:auto}.sales .ico{width:29px}
+@media(max-width:1050px){#desk{width:94%;height:106px;gap:13px}#tools{gap:11px}.tool{width:80px}#line{font-size:15px}#dialogue{gap:12px;padding:10px 13px 13px}#hud{height:46px}}
+@media(max-width:800px) and (min-aspect-ratio:6/5), (max-height:570px) and (min-aspect-ratio:6/5){
+#hud{top:3%;height:37px;font-size:13px}#hud .ico{width:22px}#desk{height:clamp(65px,17vh,90px);bottom:3.7%}.tool{width:clamp(54px,8vw,74px);gap:0;font-size:13px}.tool .ico{width:min(50%,7.8vh)}#dialogue{padding:6px 10px 9px;gap:10px}#line,#who{font-size:14px}#who{margin:0}#act{font-size:14px;padding:4px 9px 7px;min-height:36px}.box{--stroke:2px}#hud>*{gap:6px;padding-inline:10px}}
+@media(max-aspect-ratio:6/5) and (max-width:1100px), (max-width:640px) and (orientation:portrait){
+#hud{width:92%;height:44px;top:max(20px,env(safe-area-inset-top));gap:10px;font-size:15px}#hud>*{padding-inline:10px;gap:7px}#hud .ico{width:24px}
+#desk{flex-direction:column;align-items:center;height:auto;width:92%;bottom:max(3.4%,env(safe-area-inset-bottom));gap:15px}#dialogue{flex:auto;width:100%;min-height:96px;gap:12px}#portrait{height:74px}#tools{width:100%;gap:13px}.tool{width:100%;height:64px;flex-direction:row;gap:8px}.tool .ico{width:38px}#act{min-height:48px}#tip{top:12%}}
+@media(max-width:620px) and (orientation:portrait){
+#hud{height:38px;font-size:13px;gap:9px}#hud .ico{width:20px}#hud>*{gap:4px;padding-inline:6px}#weather,#hud .sp:last-of-type,#wx{display:none}
+#desk{gap:13px}#dialogue{display:grid;grid-template-columns:64px 1fr;gap:10px 13px;padding:12px 14px 15px}#portrait{height:64px}#act{grid-column:1/-1;min-height:43px;padding-block:4px 7px;font-size:17px}#line{font-size:15px}#who{margin-bottom:2px;font-size:15px}.tool{height:54px;gap:4px;font-size:15px}.tool .ico{width:31px}
+dialog{padding:16px 14px 22px}.row{gap:7px;min-height:54px;font-size:14px}.row .ico{width:30px}.step{min-width:89px;gap:3px}.step button{width:30px}.sales{gap:8px 12px}.sales div,small,.muted{font-size:13px}.head h2{font-size:19px}.foot{gap:8px}.btn,.sub{padding-inline:12px;font-size:15px}.sum{font-size:17px}#tip{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="game">
+<h1 class="visually">凌晨两点便利店</h1><canvas id="world" role="img" aria-label="夜雨中的便利店，点击收银台结账、货架进货、咖啡机制作咖啡。"></canvas>
+<header id="hud">
+<div class="box"><canvas class="ico" data-i="moon"></canvas><span class="night">第 1 夜</span><i class="sp"></i><span class="num" id="clock">22:00</span><i class="sp"></i><canvas id="wx" class="ico" data-i="rain"></canvas><span id="weather">小雨</span></div>
+<div class="box money" aria-label="持有金币"><canvas class="ico" data-i="coin"></canvas><span class="num" id="cash">1,000</span></div>
+<button class="box ctrl" id="sound" aria-label="打开声音" title="打开声音"><canvas class="ico" data-i="mute"></canvas></button>
+<button class="box ctrl" id="help" aria-label="游戏说明" title="游戏说明"><canvas class="ico" data-i="help"></canvas></button>
+</header>
+<footer id="desk">
+<section class="box" id="dialogue"><canvas id="portrait" width="48" height="48" aria-hidden="true"></canvas>
+<div class="words" aria-live="polite"><div id="who"></div><p id="line"></p></div><button class="btn" id="act"></button></section>
+<nav id="tools" aria-label="店铺操作">
+<button class="box tool" id="buy"><canvas class="ico" data-i="box"></canvas>进货</button>
+<button class="box tool" id="brew"><canvas class="ico" data-i="cup"></canvas>咖啡</button>
+<button class="box tool" id="ledger"><canvas class="ico" data-i="book"></canvas>账本</button>
+</nav>
+</footer>
+<div id="tip" role="status"></div>
+<dialog id="modal" class="box" aria-labelledby="heading"></dialog>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W=$('world'), M=$('modal'), reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ctx=c=>c.getContext('2d'), surface=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+let c=ctx(W), seed=88;
+const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296), n=(a,b)=>Math.floor(r()*(b-a+1))+a, pick=a=>a[n(0,a.length-1)];
+function rect(x,y,w,h,f){c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function dot(x,y,f){rect(x,y,1,1,f)}
+function line(x,y,X,Y,f,w=1){const k=Math.max(Math.abs(X-x),Math.abs(Y-y),1);for(let i=0;i<=k;i++)rect(x+(X-x)*i/k,y+(Y-y)*i/k,w,w,f)}
+function oval(x,y,a,b,f){for(let i=-b;i<=b;i++){let j=Math.round(a*Math.sqrt(1-i*i/b/b));rect(x-j,y+i,j*2+1,1,f)}}
+function frame(x,y,w,h,a,b=ink,d=1){rect(x,y,w,h,b);rect(x+d,y+d,w-d*2,h-d*2,a)}
+function grad(x,y,w,h,...colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((f,i)=>g.addColorStop(i/(colors.length-1),f));rect(x,y,w,h,g)}
+function glow(x,y,w,h,col){c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
+function label(t,x,y,s,f,font='sans-serif',weight=800){c.font=weight+' '+s+'px '+font;c.fillStyle=f;c.textBaseline='middle';c.textAlign='center';c.fillText(t,x,y)}
+function sprite(lines,p,x=0,y=0){lines.trim().split('/').forEach((a,j)=>[...a].forEach((k,i)=>{if(p[k])dot(i+x,j+y,p[k])}))}
+function use(target,draw){let old=c;c=ctx(target);c.imageSmoothingEnabled=false;c.clearRect(0,0,target.width,target.height);draw();c=old}
+const ink='#23213c',dk='#33263c',ivory='#fff2d0',gold='#ffc556',navy='#171e3c',red='#ef5c48',teal='#28b59e';
+const icons={
+moon:'.......yy......./.....ywy......w./...ywwy......www/..ywwy........w./..ywy.....y...../.ywwy....ywy..../.ywwy.....y...../.ywwyy........../.yywwy......y.../..yyyyyy...yy.../..oyyyyyyyyyy.../...oyyyyyyyyo.../....ooyyyoo...../......ooo.......',
+coin:'.....oooooo...../...ooyyyyyyoo.../..oyywwwwwwyyo../.oywwyyyyyywwyo./.oywyooooooywyo./oywyooyyoyooyyro/oywyooywwyooyyro/oywyooywwyooyyro/oyyyooywwyooyyro/oyyyooyyyyooyyro/oryyyooooooyyyro/.oryyyyyyyyyyro./.oryyyyyyyyyyro./..ooryyyyyyrro../....orrrrrro..../......oooo......',
+rain:'................ /......wwww....../.....wbbbbw...../....wbbbbbbw..../..wwbbbbbbbwww../.wbbbbbbbbbbbbw./.wbbbbbbbbbbbbw./.sbbbbbbbbbbbbs./..ssssssssssss../................/....a...a...a.../...a...a...a..../................/..a...a...a...../.a...a...a....../................',
+help:'................ /.....wwwww....../....wwwwwww...../...www...www..../...www...www..../.........www..../........www...../.......www....../......www......./......www......./................ /......www......./......www......./......www......./................',
+mute:'................ /.......w......../......ww......../.....www......../....wwww......../.wwwwwww..w...w./.wwwwwww..ww.ww./.wwwwwww...www../.wwwwwww...www../.wwwwwww..ww.ww./.wwwwwww..w...w./....wwww......../.....www......../......ww......../.......w......../................',
+audio:'................ /.......w....w.../......ww.....w../.....www..w..w../....wwww...w..w./.wwwwwww...w..w./.wwwwwww....w.w./.wwwwwww....w.w./.wwwwwww....w.w./.wwwwwww....w.w./.wwwwwww...w..w./....wwww...w..w./.....www..w..w../......ww.....w../.......w....w.../................',
+rice:'................ /......kkkk....../.....kwwwwk...../....kwwwwwwk..../...kwwwwwwwwk.../...kwwwwwwwwk.../..kwwwwwwwwwwk../..kwwwkkkkwwwk../.kwwwkggggkwwwk./.kwwwkggggkwwwk./.kwwwkggggkwwck./.kcwwkggggkccck./..kcckggggkcck../...kkkkkkkkkk.../................',
+cup:'....c...c......./...c...c......../....c...c......./..kkkkkkkkkkk.../.kwwwwwwwwwwwk../.kccccccccccck../..kwwwwwwwwwk.../..krrrrrrrrrk.../..krrrwwrrrrk.../...krwwwwrrk..../...krwwwrrrk..../...krrrrrrrk..../...kwwwwwwck..../....kwwwwck...../....kkkkkkk...../................',
+box:'................ /......kkkk....../....kkwwwwkk..../..kkwwyyyowwkk../.kwwyyooyyyywwk./.kyyyoowwyyyoak./.kooowwyyoooook./.kyykoooookyyok./.kyykwyyoakyook./.kyykwyyoakooak./.kyykooyoakoook./.koyyyooyooookk./..kkoyyoyookk.../....kkyoakk...../......kkk......./................',
+book:'................ /...kkkkkkkkkkk../..kwwwwwwwwwwk../.kwwccccccccck../.ktttttttttttk../.kmtmbbbbbbbtk../.kmtmwwwwwwwtk../.kmtmwwwwwwwtk../.kmtmbbbbbbbtk../.kmtmttttttttk../.kmtmttttttttk../.kmtmttttttttk../.kmtmttttyyttk../.kmtmttttyyttk../..kkkkkkkyykkk../.........y......',
+milk:'.....kkkkkk...../....kppppppk..../....kwwwwwwk..../...kwwwwwwrrk.../..kwwwwwwrrrrk../..kppppppkrrrk../..kwwwwwwkrrrk../..kwwwtwwkrrrk../..kwwrrrwkrrrk../..kwwrrrwkrrrk../..kwwwrwwkrrrk../..kwwwwwwkrrrk../..kppppppkrrrk../..kppppppkrrrk../..kkkkkkkkkkkk../................',
+bento:'................ /................ /...kkkkkkkkkk.../..krrrrrrrrrrk../..krwwwwkgggrk../.krwwrwwkyyyrk../.krwwwwwkoookrk./.krwwwwwktttkrk./krkkkkkkkkkkkrrk/krrrrrrrrrrrrrrk/kddddddddddddddk/.kddddddddddddk./..kkkkkkkkkkkk../................',
+umbrella:'.......k......../.....kktkk....../...kktaaaakk..../..ktatbaabatk.../.ktaatbaaaaatk../.ktatbbaaaaatk../ktaatbaaaaabatak/kttttttttttttttk/....k..k...k..../.......k......../.......k......../.......k......../.......k......../....k..k......../....kkkk......../................',
+sand:'................ /...........kk.../.........kkwwk../.......kkwwwyk../.....kkwwwwyyk../...kkwwwwyyttk../.kkwwwwyyttwwk../kwwwwyyttwwrrrk./kwwyyttwwrrrwwk./kyyttwwrrrwwyyk./kttwwrrrwwyyook./kwwrrrwwyyookk../krrrwwyyookk..../kwwwyyookk....../.kyyookk......../..kkkk..........'
+};
+const pc={k:'#33283b',w:'#fff6dc',y:'#ffd259',o:'#db8a39',r:'#ed654d',a:'#6cc9fa',b:'#b1d6f1',s:'#718cb8',c:'#d8c7b8',g:'#324850',t:'#65d1bb',m:'#359a95',p:'#ff99a7',d:'#753b3f'};
+function icon(el,id){el.width=el.height=16;use(el,()=>sprite(icons[id],pc))}
+function paintIcons(root=document){root.querySelectorAll('canvas[data-i]').forEach(a=>icon(a,a.dataset.i))}
+const ic=id=>'<canvas class="ico" aria-hidden="true" data-i="'+id+'"></canvas>';
+// The neighbourhood and the shop are painted once, on a low-resolution backing canvas.
+let view,back,stage,reflection,skyPhase=-1;
+const cols=['#d95d54','#f2974d','#3cae96','#5a93c0','#ef8982','#e3af44'];
+function city(phase){
+ const {l,t,w,h}=view;
+ grad(l,t,w,215-t,...[['#111938','#263b75','#646ba5','#ad7da1'],['#0c1430','#182953','#424c86','#876e9d'],['#394781','#817cb7','#fbac9c','#ffd4ac']][phase]);
+ for(let i=0;i<160;i++)rect(n(l,l+w),n(t,132),n(1,2),1,'#f9effb66');
+ for(let j=0;j<40;j++){
+ let x=n(l,l+w),y=n(t,156);for(let k=0;k<7;k++)rect(x+n(-39,28),y+n(0,9),n(13,55),n(1,4),'#b49dd216')}
+ // skyline
+ for(let layer=0;layer<3;layer++){
+ let x=l-5;
+ while(x<l+w){
+ let a=n(19,54),y=n(6,105)+layer*33, col=pick([['#38477d','#414e84','#344578'],['#293769','#283760','#252e58'],['#191f42','#1d2951','#17234a']][layer]);
+ if(phase===2)col=['#8c7f9c','#625f87','#384366'][layer];
+ rect(x,y,a,245-y,col);rect(x+4,y-5,a*.5,5,col);rect(x+5,y-n(9,19),1,14,col);
+ if(r()<.4){rect(x+a-7,y-14,1,14,col);rect(x+a-7,y-15,2,2,'#fe8b91')}
+ let lit=pick(['#fac692','#9ac3e8','#88a7ed','#c6a4e5']);
+ for(let yy=y+5;yy<233;yy+=n(8,11)){
+ for(let xx=x+3;xx<x+a-3;xx+=6){
+ let f=r()>.65?lit+pick(['66','aa','cc']):'#0f204644';rect(xx,yy,3,5,f);if(r()<.3)rect(xx,yy+1,3,1,col)}
+ if(layer===2)rect(x,yy+6,a,1,'#7383ab44')}
+ x+=a+n(0,4)}
+ }
+ // nearby apartment blocks
+ for(let x of [l,590]){
+ let end=x===l?28:l+w;
+ for(;x<end;x+=37){let yy=n(33,73);rect(x,yy,36,220-yy,'#182140');
+ for(let y=yy+5;y<217;y+=25){rect(x,y,35,19,'#252e52');
+ for(let a=3;a<32;a+=10){frame(x+a,y+3,9,13,pick(['#3e5383','#ffb18b','#6587b9','#374265']),'#101a3c');rect(x+a+4,y+3,1,11,'#293054')}
+ rect(x,y+11,35,1,navy);for(let a=0;a<35;a+=3)rect(x+a,y+11,1,6,navy);rect(x,y+17,35,3,navy);rect(x,y+17,35,1,'#495073')}}}
+ // narrow illuminated signboards
+ function neon(x,y,str,f,g){
+ rect(x+5,y-5,17,5,navy);frame(x,y,16,str.length*13+8,g,navy,2);frame(x+2,y+2,12,str.length*13+4,g,f);
+ [...str].forEach((a,i)=>label(a,x+8,y+11+i*13,10,f));glow(x+8,y+22,24,56,f+'49')}
+ neon(19,102,'ラーメン','#ff8cb1','#972d5b');neon(564,67,'カラオケ','#83f4fa','#225583');
+ rect(l,226,w,55,'#253051');grad(l,238,w,38,'#222b4e','#354263','#192542');
+ for(let k=0;k<250;k++)rect(n(l,l+w),n(237,261),n(1,10),1,pick(['#728dd888','#ee95b87e','#99c3eb77']));
+ // wet sidewalk
+ grad(l,262,w,Math.max(140,h+t-262),'#404563','#2b3457','#161f3b','#10182e');
+ for(let y=267;y<Math.min(358,t+h);y+=13){
+ rect(l,y,w,1,'#141e3990');rect(l,y+1,w,1,'#555f7b7c');
+ for(let x=l+(y%2)*27;x<l+w;x+=58)line(x,y,x+Math.round((x-300)/60),y+12,'#192642aa')}
+ for(let k=0;k<420;k++)rect(n(l,l+w),n(265,370),n(1,14),1,pick(['#8391c23d','#121c3c44','#b2beec23']));
+ // wires
+ const pole='#121932';
+ for(let x of [54,549]){
+ rect(x-2,-130,5,364,pole);rect(x+2,-130,1,364,'#39406a');
+ for(let y of [5,20,52]){rect(x-18,y,36,2,pole);for(let a=-14;a<17;a+=7){rect(x+a,y-4,2,5,pole);rect(x+a-1,y-3,4,1,pole)}}
+ frame(x-7,24,8,17,'#303862',pole);rect(x-8,25,10,2,pole);rect(x-8,36,10,2,pole)}
+ function wire(x,y,X,Y,d){for(let a=0;a<X-x;a++){let t=a/(X-x);dot(x+a,y+t*(Y-y)+4*d*t*(1-t),pole)}}
+ for(let i of [0,4,11,25]){wire(-200,20-i,54,8+i,33);wire(54,6+i,549,-18+i,31+i*.6);wire(549,4+i,800,-52+i,22);wire(485,-67+i,701,24+i,34)}
+ for(let i=0;i<2;i++){let x=52+i*531;rect(x-1,102,3,148,navy);line(x,112,x-11,100,navy,2);rect(x-23,99,14,3,navy);rect(x-22,101,11,2,'#ffefc9');glow(x-17,103,26,24,'#ffd6a981')}
+ for(let x of [36,573])tree(x,243);
+ rect(l,258,w,5,'#151b34');rect(l,261,w,1,'#63739a')
+}
+function foliage(x,y,w,h,p,count=70){
+ for(let i=0;i<count;i++){let a=r()*Math.PI*2,b=Math.sqrt(r()),dx=Math.cos(a)*b*w,dy=Math.sin(a)*b*h;
+ let f=p[Math.max(0,Math.min(3,Math.round(1.2-dy/h+1.6*r()-.6)))];let z=n(2,5);rect(x+dx,y+dy,z+2,3,f);rect(x+dx+1,y+dy-1,z,5,f);rect(x+dx+1,y+dy-2,2,1,p[n(1,3)])}
+}
+function tree(x,y){let p=['#101d35','#152b41','#204054','#2b5361'];rect(x-3,y-77,7,78,p[0]);line(x,y-26,x+18,y-62,p[0],4);line(x,y-40,x-14,y-58,p[0],4);
+ for(let j of [[0,-80,21],[-17,-66,16],[14,-68,17],[2,-52,18]]){oval(x+j[0],y+j[1],j[2],17,p[0]);foliage(x+j[0],y+j[1],j[2],17,p,90)}
+ foliage(x,y-4,33,10,p,130)}
+function plant(x,y,z=0){
+ oval(x,y,12,2,'#17183177');frame(x-7,y-12,15,13,z?'#ad684b':'#82605c');rect(x-5,y-10,3,9,z?'#e6a86b':'#b28270');frame(x-9,y-13,19,4,'#e0ae87');
+ let p=z?['#2d594a','#427c54','#78a451','#add466']:['#14313d','#215455','#38806b','#64a97b'];
+ foliage(x-2,y-17,10,7,p,49);foliage(x-1,y-26,6,6,p,30)
+}
+function goods(x,y,w,h,type=0,shade=false){
+ let end=x+w;
+ while(x<end-3){
+ let f=pick(cols), count=n(2,4),a=type===0?n(4,6):type===2?n(7,10):n(5,8);
+ for(let i=0;i<count&&x+a<=end;i++,x+=a+1){
+ let b=h-n(0,2),t=y-b;
+ if(type===0){rect(x+1,t,a-2,2,f);rect(x+1,t+2,a-2,2,'#fff5cf');rect(x,t+4,a,b-4,f);rect(x+1,t+5,1,b-6,'#ffffff78');rect(x,t+6,a,3,'#fff0bd');rect(x+1,t+7,a-2,1,f)}
+ else if(type===2){rect(x,t+1,a,b-1,f);rect(x,t,a,1,ivory);rect(x+1,t+2,a-2,b/2,ivory);rect(x+2,t+3,a-4,2,f);rect(x+1,y-2,a-2,1,'#fff4c4')}
+ else{rect(x,t,a,b,f);rect(x,t,a,1,'#fff1bd');rect(x+1,t+1,1,b-3,'#ffffff70');rect(x+1,t+3,a-2,3,'#fff0bc');rect(x+2,t+4,a-4,2,pick(cols));rect(x+1,y-2,a-2,1,'#fff1ae')}
+ rect(x+a-1,t+3,1,b-3,'#52284544');if(shade)rect(x,t,a,b,'#7b392931')}
+ if(x+a>end)break;x+=1}
+}
+function rack(x,y,w,rows,step,icy=false){
+ frame(x,y,w,rows*step+6,icy?'#274b61':'#824b42',dk,2);
+ for(let i=0;i<rows;i++){
+ let Y=y+4+(i+1)*step;
+ grad(x+2,Y-step,w-4,step,icy?'#c2f8f1':'#ffdd97',icy?'#548cab':'#a8543e');
+ goods(x+3,Y-3,w-5,step-4,icy?0:(i+1)%3,!icy);
+ rect(x+1,Y-3,w-2,3,icy?'#8296a5':'#efaa6b');rect(x+1,Y-3,w-2,1,'#fff6c8');
+ for(let xx=x+6;xx<x+w-6;xx+=15){rect(xx,Y-2,6,2,'#fff5cf');rect(xx+1,Y-2,2,1,red)}
+ }
+}
+function cooler(x){
+ frame(x,128,40,95,'#597081','#422d40',2);frame(x+2,130,36,9,'#eaffed','#6bb4bf');rect(x+5,132,30,2,'#9ae3db');
+ rack(x+2,139,36,5,15,true);rect(x+4,141,2,74,'#d6fffb');rect(x+34,141,2,74,'#d6fffb');rect(x+31,165,2,19,navy);
+ rect(x+6,141,25,74,'#64c4f329');line(x+7,175,x+30,147,'#e5fff749',3);line(x+7,185,x+29,157,'#e0faff52')
+}
+function vending(x,y){
+ oval(x+24,y+92,30,4,'#10193299');frame(x,y,47,92,'#c6414a',navy,2);rect(x+2,y+2,40,85,'#ed544f');rect(x+2,y+2,2,83,'#ff9670');rect(x+3,y+2,41,2,'#ffab89');
+ frame(x+4,y+6,37,48,'#ffeece','#902e40');for(let i=0;i<3;i++){let b=y+20+i*15;grad(x+6,b-12,33,13,'#fffdcf','#87d7dd');goods(x+6,b-1,34,11,0);rect(x+5,b,35,3,'#395068');for(let a=7;a<38;a+=5)rect(x+a,b+1,3,1,'#99f6ec')}
+ frame(x+28,y+57,13,14,'#2f3853','#852c39');rect(x+30,y+59,8,3,'#66e5c5');rect(x+32,y+65,6,2,'#11182b');label('DRINK',x+15,y+63,6,'#fff6c7','monospace');
+ frame(x+8,y+74,28,9,'#1d233a','#863043',2);rect(x+10,y+76,24,2,'#545074');rect(x+4,y+87,37,2,'#822637');glow(x+21,y+24,38,42,'#fff2c32b')
+}
+function roof(){
+ // perimeter lighting, roof trim, roof air conditioner
+ rect(79,72,442,191,'#151832');rect(85,116,430,143,'#9a5852');
+ for(let x of [107,154,422]){
+ frame(x,51,41,21,'#50587a','#161c38',2);rect(x+2,53,37,2,'#8086a5');frame(x+4,56,24,13,'#222d50','#787998');
+ for(let j=0;j<5;j++)rect(x+5,57+j*2,22,1,'#464e72');rect(x+31,58,4,8,'#29334d')}
+ for(let x of [67,477]){frame(x,66,56,7,'#4e526e',navy);rect(x+4,67,46,1,'#909197')}
+ frame(69,68,462,47,'#87404a','#181b36',2);
+ rect(72,69,456,3,'#87869a');rect(72,72,456,2,'#483048');
+ grad(72,74,456,34,'#ffdb89','#fff7c5','#fff9ce','#f7bb72');
+ for(let x of [72,401]){let w=x===72?127:127;rect(x,78,w,7,'#fa6443');rect(x,85,w,3,'#ffac36');rect(x,94,w,8,'#21aa92');rect(x,94,w,2,'#51c89b')}
+ for(let x of [92,150,450,508])rect(x,74,1,33,'#ad605328');
+ rect(72,106,456,2,'#e79756');rect(72,108,456,3,'#72393a');
+ // store emblem and hand-lettered neon sign
+ oval(217,90,10,10,'#f29b2e');oval(221,86,8,8,'#fff3ba');
+ for(let [x,y] of [[224,86],[230,93],[209,80]]){rect(x-2,y,5,1,'#f59633');rect(x,y-2,1,5,'#f59633');dot(x,y,ivory)}
+ const title='凌晨两点便利店';
+ [...title].forEach((a,i)=>{let x=245+i*22;label(a,x,91,20,'#fbc576');label(a,x,90,20,'#294453','"Hiragino Sans GB","PingFang SC",sans-serif',900)});
+ rect(70,112,460,5,'#41273a');rect(76,116,448,4,'#915045');rect(81,120,438,3,'#d78a55');
+ for(let x=89;x<524;x+=50){rect(x,114,25,3,'#ea9164');rect(x+1,114,23,2,'#fff5c0');glow(x+11,116,27,10,'#ffda806b')}
+ glow(300,89,262,42,'#ffe1951d')
+}
+function shop(){
+ roof();
+ // illuminated interior
+ grad(90,122,418,131,'#ffcd78','#ffefb3','#ffa665');
+ for(let x=90;x<510;x+=11)rect(x,122,1,91,'#c579453d');rect(91,131,318,3,'#c37848');
+ rect(87,214,425,41,'#eea365');grad(90,215,421,40,'#c5724c','#ffca7e','#ffe6a2');
+ for(let y of [218,228,241,254])rect(90,y,414,1,'#b9785459');for(let x=56;x<520;x+=29)line(x,255,300+(x-300)*.79,215,'#a7594447');
+ for(let x of [91,161,231]){rect(x,123,57,4,'#ce8b51');rect(x+2,123,53,3,'#fffcd2');glow(x+25,128,42,22,'#ffe99aab')}
+ // menu and bakery displays
+ frame(98,136,47,23,'#714336','#ab5e3e',2);rect(100,138,43,1,'#ffcc7c');label('COFFEE',121,145,8,'#ffe6a5','monospace');rect(106,151,31,1,'#d79d58');rect(110,154,23,1,'#ffdd8b');
+ for(let x of [152,181,210,239]){
+ let f=pick([red,teal,'#e69237']);frame(x,135,26,22,'#fff2ba','#be6b44');rect(x+1,136,24,5,f);rect(x+3,143,8,10,f);rect(x+4,145,6,2,'#fffad6');rect(x+13,144,10,2,'#db8d50');rect(x+13,148,9,1,'#80534b');rect(x+13,151,8,1,'#c57b4b')}
+ rack(147,159,122,4,15);
+ for(let x of [273,313,353])cooler(x);
+ // coffee machine and stacked cups
+ rect(91,199,57,7,'#713741');frame(100,163,32,37,'#433346',dk,2);rect(102,165,28,6,'#695768');rect(105,166,13,3,'#9eecce');rect(123,166,4,3,'#ffac53');rect(105,174,22,21,'#201f33');rect(112,173,7,5,'#90808a');rect(114,177,3,3,'#c3a097');rect(104,193,24,3,'#b4a19b');rect(112,185,7,8,'#ffedd2');rect(111,184,9,2,'#f5bb7d');rect(112,187,7,3,red);
+ for(let y=186;y<=197;y+=3){rect(135,y,8,3,'#fff4cb');rect(134,y,10,1,'#d47f51')}
+ // glass entry
+ frame(395,122,114,133,'#342b41','#573447',2);
+ for(let x of [399,451]){
+ grad(x,128,49,121,'#343962','#51649a','#6d88ac','#38365c');
+ for(let a=x+1;a<x+47;a+=8){let y=n(135,166);rect(a,y,7,203-y,'#303e6c');for(let j=y+3;j<194;j+=6)rect(a+1,j,3,3,pick(['#ffb084','#6f94c4','#486496']))}
+ rect(x,199,49,24,'#485b86');rect(x,216,49,3,'#777bab');rect(x,223,49,26,'#364364');
+ for(let i=0;i<35;i++)rect(n(x,x+44),n(223,244),n(1,4),1,pick(['#e3ae8d','#899ecc','#8bdddf']));
+ rect(x,129,49,119,'#3393a62b');line(x+2,191,x+41,134,'#caefff25',6);line(x+2,203,x+44,142,'#e1ffff3d',2);line(x+3,242,x+44,182,'#baf4f528',4);
+ rect(x,190,49,4,'#ff9c5d');rect(x,194,49,2,ivory);rect(x,196,49,5,'#4dcab7');rect(x,203,49,1,'#f9e5b5');rect(x+1,128,1,120,'#a69aa2');
+ for(let a=0;a<34;a++)rect(n(x+2,x+47),n(131,246),1,n(1,3),'#d2fbff55')}
+ for(let x of [444,452])frame(x,186,4,25,'#ebba85','#603d45');
+ rect(395,123,110,5,'#a56955');rect(398,125,103,1,'#ffc283');
+ line(470,133,458,150,dk);line(470,133,485,150,dk);frame(453,149,37,16,'#53293e','#f88a74');frame(455,151,33,12,'#733043','#ff644d');label('OPEN',471,157,10,'#ffddab','monospace');glow(471,157,30,16,'#ff53383f');
+ frame(404,165,16,20,'#fff2bb','#554463');rect(405,166,14,4,red);label('24',412,176,9,'#c44642','monospace');rect(407,181,10,1,teal);
+ // door mat and threshold
+ rect(396,250,107,5,'#977159');rect(404,252,88,6,'#524453');for(let a=406;a<491;a+=3)rect(a,252,1,6,'#76626a');
+ for(let x of [80,505]){frame(x,120,13,138,'#a25d4b','#502e3a');rect(x+2,122,5,133,'#d0885d');rect(x+7,122,2,133,'#f4ae70');for(let y=125;y<256;y+=13)rect(x+1,y,10,1,'#804045')}
+ rect(77,255,445,8,'#492e3d');rect(79,255,441,3,'#ffbf7a');rect(79,259,441,3,'#ac6957');
+ // tall shelf
+ rack(284,193,105,3,17);rect(284,191,105,4,'#a3543d');rect(284,191,105,2,'#ffe59a');rect(284,248,105,4,'#854431');
+ for(let x of [284,334,386]){rect(x,193,3,55,'#8b4740');rect(x,193,1,55,'#f9b26f')}
+ for(let x of [291,303,315,327,339,351,363,375]){
+ frame(x,181,10,10,'#fff1c8','#8e4940');rect(x+1,180,8,2,pick(cols));rect(x+2,184,6,4,pick(cols));rect(x+3,185,4,2,ivory)}
+ for(let x of [305,352]){rect(x+8,175,2,7,dk);frame(x,168,18,9,'#ffe98b','#b85435');label('SALE',x+9,173,6,'#b42e33','monospace')}
+ for(let x of [73,392,519])glow(x,160,40,78,'#fbc17728');
+ // street props
+ vending(524,169);plant(509,264,1);plant(578,265);plant(46,263);plant(83,266,1);
+ // pavement chalkboard
+ line(64,227,55,265,ink,3);line(64,227,76,265,dk,3);frame(56,229,24,32,'#ad6349','#442c41',2);frame(58,231,20,28,'#344347','#edac6a');label('HOT',68,237,7,ivory,'monospace');rect(64,245,8,6,ivory);rect(63,244,10,2,gold);rect(65,247,6,2,red);rect(62,254,12,1,ivory);rect(65,241,1,2,'#ffdfb5');rect(68,240,1,3,'#ffdfb5');
+ // hanging lamps
+ for(let x of [143,260]){rect(x,120,1,15,'#734342');rect(x-3,134,7,4,'#b64a35');rect(x-6,137,13,3,'#d96239');rect(x-7,140,15,2,'#8f4034');rect(x-5,142,11,2,'#fff6b4');glow(x,145,22,22,'#ffdb6a8c')}
+}
+function counter(){
+ // warm wooden register
+ frame(91,206,128,46,'#b75c39','#61323b',2);
+ for(let x=94;x<217;x+=7){rect(x,214,6,34,pick(['#d98344','#eb9953','#e4934f']));rect(x,215,1,33,'#ffb966');rect(x+2,n(216,227),1,22,'#ad5a354a')}
+ rect(92,246,125,4,'#64343a');rect(92,214,126,4,'#73342f7a');frame(90,205,132,9,'#f8b467','#753c36',2);rect(91,206,130,3,'#ffe19b');
+ frame(125,221,58,18,'#fef2c6','#a44931',1);rect(126,223,56,3,teal);rect(126,234,56,3,red);label('24  HOURS',154,230,9,'#364450','monospace');
+ // hot food case
+ frame(94,181,41,25,'#a84838','#68373b');rect(95,182,39,4,'#ff9e4d');rect(96,183,37,1,'#fff4b3');
+ for(let y of [187,196]){rect(96,y,37,8,'#ffde88');for(let x=101;x<133;x+=9){oval(x,y+5,4,2,'#da7e37');oval(x,y+4,3,2,'#fff1bc');rect(x-1,y+2,2,1,'#f1ad5a')}}
+ rect(112,186,2,18,'#b97143');line(97,199,106,187,'#ffffff80',2);glow(112,194,28,15,'#ffcc4b42');
+ frame(178,198,34,8,'#d6b4a5',dk);rect(182,202,26,2,'#8b6666');rect(186,194,8,5,'#493746');
+ frame(176,181,26,15,'#594858',dk,2);rect(179,184,20,9,'#81717a');rect(182,186,14,4,'#645762');frame(202,188,12,9,'#263946',dk);rect(204,190,8,4,'#7be7b0');rect(206,197,3,3,dk);rect(151,202,15,3,'#995037')
+}
+const people=[
+ ['晚归的学生','#8e4937','#552e32','#c67543','#ffc14d','#d67630'],
+ ['加班的上班族','#394057','#24263b','#626580','#52698a','#334261'],
+ ['夜班司机','#544451','#30293f','#887173','#65b899','#316977'],
+ ['画画的女生','#6a4552','#452c42','#a67068','#ef9191','#b45269'],
+ ['附近的住户','#ae6a44','#713c37','#e89c61','#7f9ed0','#495a92'],
+ ['值班店员','#36405a','#212337','#636882','#66c7aa','#218682']
+];
+function human(x,y,id,blink=false,step=0,bust=false){
+ let [,hair,edge,light,shirt,shade]=people[id],girl=[0,3,5].includes(id),skin='#ffdcac',sh='#f5a575';
+ c.save();c.translate(x,y);if(id===5||bust)c.scale(-1,1);
+ // feet, coat and backpack
+ if(!bust){oval(0,-1,17,3,'#49224360');
+ for(let i of [-1,1]){let k=i*6+step*i;frame(k-5,-13,9,12,'#41405a',ink,2);frame(k-7,-5,11,5,edge,ink);rect(k-6,-2,9,1,ivory)}}
+ if(girl&&id!==5){oval(13,-34,10,14,edge);oval(14,-36,7,11,hair)}
+ oval(1,-22,13,15,ink);rect(-12,-22,26,13,ink);rect(-10,-24,22,13,shirt);rect(-10,-13,22,3,shade);
+ if(id===1||id===5){rect(-7,-28,12,15,ivory);rect(-3,-27,4,11,id===5?teal:red);rect(-9,-25,2,15,shade);rect(4,-25,2,15,shade);if(id===5){rect(-8,-22,14,12,teal);rect(-5,-20,7,4,ivory)}}
+ if(id===0||id===3){oval(3,-28,15,7,edge);oval(3,-28,13,5,shade);rect(-6,-25,2,7,'#fff0ba');rect(-2,-25,1,6,ivory);frame(9,-29,10,18,'#8c4d3a',edge,2);rect(13,-24,5,6,'#bf7246');rect(9,-28,2,14,edge)}
+ oval(5,-19,5,8,ink);oval(5,-20,4,7,shirt);rect(3,-17,6,3,shade);rect(2,-14,5,3,skin);rect(3,-24,2,5,'#fff7cf70');
+ // rounded silhouette
+ oval(0,-46,18,17,ink);oval(0,-48,17,15,edge);oval(-1,-49,16,13,hair);rect(-18,-48,35,12,edge);
+ if(id===0){oval(12,-59,8,7,edge);oval(12,-60,6,5,hair);rect(10,-64,5,2,light);rect(10,-56,7,2,red)}
+ if(id===5){oval(13,-44,8,10,edge);rect(14,-38,4,7,edge);rect(13,-50,4,2,red)}
+ oval(-4,-42,13,12,sh);oval(-5,-42,12,11,skin);rect(-15,-44,23,7,skin);
+ oval(9,-40,3,4,sh);rect(8,-42,3,4,skin);
+ // locks and highlights
+ oval(-2,-52,15,7,hair);rect(-17,-50,5,4,hair);
+ for(let [a,b,d] of [[-13,-46,4],[-8,-47,5],[-2,-46,5],[5,-43,6],[10,-38,6]]){for(let j=0;j<d;j++)rect(a+j-2,-52,4,b+52-j,edge);for(let j=0;j<d;j++)rect(a+j-2,-53,4,b+52-j,hair)}
+ rect(11,-50,4,13,hair);rect(12,-48,2,5,light);
+ rect(-11,-56,7,2,light);rect(-6,-57,8,2,light);rect(4,-56,4,2,light);rect(-14,-54,3,2,light);
+ if(id===0||id===3){rect(6,-49,6,2,id===0?'#ffe58b':'#a8dddc');rect(7,-46,4,1,ivory)}
+ for(let a of [-13,-3]){rect(a,-46,4,1,edge);if(blink){rect(a,-41,4,1,edge)}else{rect(a,-44,4,5,ink);rect(a,-40,3,2,edge);rect(a,-44,2,2,'#fff8ec');dot(a+2,-40,light)}
+ rect(a-1,-38,4,2,'#fa9c80')}
+ rect(-9,-35,3,1,'#af5750');
+ if(id===1||id===3){for(let a of [-16,-6]){rect(a,-45,9,1,ink);rect(a,-44,1,6,ink);rect(a+8,-44,1,6,ink);rect(a+1,-38,7,1,ink)}rect(-7,-43,2,1,ink);rect(3,-44,6,1,ink)}
+ if(id===2||id===4){oval(0,-56,17,8,ink);oval(0,-56,16,7,shirt);rect(-21,-54,33,5,ink);rect(-20,-53,31,3,shade);rect(-7,-61,7,5,ivory)}
+ if(id===5){rect(-14,-56,28,3,teal);rect(-15,-54,30,2,'#fff2b4');rect(-6,-58,8,4,ivory)}
+ c.restore()
+}
+function cat(x,y){
+ c.save();c.translate(x,y);let black='#28233b';
+ oval(0,-1,14,2,'#15183166');oval(-1,-9,8,10,black);oval(-1,-7,4,5,'#504059');
+ line(3,-2,13,-4,black,3);line(13,-4,15,-11,black,3);oval(15,-11,1,2,black);
+ for(let a of [-10,2]){for(let j=0;j<7;j++)rect(a+(a<0?0:6-j),-27+j,j+2,black);rect(a+2,-23,3,3,'#b26370')}
+ oval(0,-17,11,7,black);for(let a of [-7,3]){rect(a,-19,4,4,gold);rect(a+2,-19,1,3,ink);rect(a+1,-3,4,2,'#fff3cb')}
+ rect(-1,-15,2,1,'#ffb293');rect(-5,-11,11,2,red);rect(-1,-10,3,3,gold);c.restore()
+}
+function rebuild(){
+ if(!W.clientWidth||!W.clientHeight)return;
+ let w=W.clientWidth,h=W.clientHeight,d=$('desk').getBoundingClientRect().top,u=$('hud').getBoundingClientRect().bottom;
+ let scale=Math.min(w/550,(d-u)/234,h/318);if(w/h<1.2)scale=Math.min(w/488,(d-u)/222);
+ scale=Math.max(scale,.45);let a=Math.round(w/scale),b=Math.round(h/scale),l=300-Math.round(a/2),t=Math.round(161-(d+u)/2/scale);
+ W.width=a;W.height=b;view={w:a,h:b,l,t};c.imageSmoothingEnabled=false;
+ back=surface(a,b);seed=172;skyPhase=idx>=14?2:idx>=4?1:0;
+ use(back,()=>{c.translate(-l,-t);city(skyPhase);shop();human(159,224,5);counter();
+ // fragments of light reflected on wet asphalt
+ c.save();c.beginPath();c.rect(l,264,a,Math.max(0,b+t-264));c.clip();c.globalAlpha=.34;
+ for(let j=0;j<92;j++){let q=n(-4,4);c.drawImage(back,0,Math.max(0,258-t-j),a,1,l+q,264+j,a,1)}
+ c.globalAlpha=1;grad(l,264,a,94,'#15204e2c','#1c28489f','#121b36fd');
+ for(let i=0;i<600;i++){let x=n(20,581),y=n(265,314);rect(x,y,n(1,11),1,(x<80?'#ff87b7':x<393?'#ffbe74':x<509?'#72d8ef':'#fe7f68')+(y<283?'48':'20'))}
+ c.restore();
+ if(t+b>357){
+   grad(l,356,a,t+b-356,'#121b36','#17203c','#10172e');
+   for(let i=0;i<430;i++)rect(n(l,l+a),n(357,t+b),n(1,22),1,pick(['#6273aa22','#93b5ec24','#dab6d416']));
+   for(let i=0;i<18;i++){let x=n(l,l+a),y=n(363,t+b);rect(x,y,n(11,50),1,'#8594c044');rect(x+4,y+3,n(4,27),1,'#7088b337')}
+   for(let x=l-50;x<l+a;x+=92){rect(x,412,55,3,'#7c89ac40');rect(x,415,53,1,'#b8bfe422')}
+ }
+ glow(213,258,185,40,'#ff963f40');glow(543,259,43,22,'#ff4e464d');
+ // gentle depth at the edges
+ let g=c.createLinearGradient(0,t,0,t+b);g.addColorStop(0,'#080f2c77');g.addColorStop(.25,'#0a112800');g.addColorStop(.72,'#0a112800');g.addColorStop(1,'#080e25ad');rect(l,t,a,b,g)});
+}
+function bubble(x,y,items){
+ let w=items.length*20+8,l=x-w/2;
+ for(let j=0;j<2;j++){let a=j*2,f=j?ivory:ink;
+ rect(l+a,y+4,w-2*a,19,f);rect(l+2+a,y+2+a,w-4-2*a,23-2*a,f);rect(l+4,y+a,w-8,27-2*a,f);
+ for(let i=0;i<7;i++)rect(x-5+i,y+26-a+i,11-i-a,1,f)}
+ items.forEach((a,i)=>sprite(icons[a],pc,l+6+20*i,y+6))
+}
+let last=0,inView=true;
+function syncAudio(){if(volume)volume.gain.value=sound&&inView&&!document.hidden?1:0}
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
+ inView=entries[0].isIntersecting;syncAudio();if(inView)rebuild()
+}).observe(W);
+document.addEventListener('visibilitychange',syncAudio);
+function render(t){
+ requestAnimationFrame(render);if(!inView||!back||t-last<42)return;last=t;
+ const {l,t:top,w,h}=view;c.drawImage(back,0,0);c.save();c.translate(-l,-top);
+ let tick=reduce?0:t,dt=t-walkStart;
+ let sway=Math.round(Math.sin(tick*.003)),show=idx<16&&!isCat();
+ if(show){let x=247;if(walking)x=Math.round(444-197*Math.min(1,dt/950));human(x,251+(walking?Math.round(Math.sin(dt*.03)):0),order()[0],tick%3700>3520,walking?Math.round(Math.sin(dt*.03)*3):0);
+ if(!walking)bubble(x,147+sway,order()[1])}
+ if(isCat()||catChoice){cat(453,260);if(isCat())bubble(453,196+sway,['question']);else if(catChoice==='food'){oval(435,258,6,3,'#ba4540');rect(430,256,10,2,ivory)}else{rect(439,259,29,3,'#eb9c78')}}
+ if(!reduce){
+ for(let i=0;i<4;i++){let a=(t/95+i*5)%20;rect(115+Math.sin(i+t/430)*2,183-a,1,3,'#fff5d885')}
+ // rainfall, only outdoors
+ let heavy=idx>=5&&idx<12;
+ for(let i=0;i<(heavy?680:390);i++){
+ let y=top+(i*67.63+t*(.065+(i%9)*.006))%h,x=l+((i*135.179-y*.22+w*3)%w);
+ if(x>76&&x<524&&y>64&&y<263)continue;
+ let k=i%5+2;rect(x,y,1,k,i%4?'#b4d4ff4a':'#d5e9ff80');if(k>3)rect(x-1,y+k,1,2,'#b9daf86e')
+ }
+ for(let i=0;i<50;i++){let d=(t/65+i*37.2)%13;if(d<5){let x=l+(i*43.8+Math.floor((t/65+i*37.2)/13)*153)%w,y=265+(i*5.4)%53;rect(x-d,y,2*d+1,1,'#d2e6ff69');if(d<3){dot(x-2,y-2,ivory);dot(x+2,y-2,ivory)}}}}
+ c.restore()
+}
+const items={
+ rice:['鲑鱼饭团',4,8,2],bento:['照烧便当',10,18,1],cup:['热咖啡',2,6,2],milk:['草莓牛奶',3,6,2],umbrella:['透明雨伞',12,25,1],sand:['三明治',5,10,1]
+},keys=Object.keys(items);
+const orders=[
+ [0,['rice'],'你好，想要一个<b>鲑鱼饭团</b>。'],
+ [3,['milk'],'画完最后一页啦，来盒<b>草莓牛奶</b>吧。'],
+ [1,['bento','cup'],'辛苦了，要<b>照烧便当</b>和<b>热咖啡</b>。'],
+ [2,['rice','cup'],'一个<b>鲑鱼饭团</b>，一杯<b>热咖啡</b>。'],
+ [4,['sand'],'这么晚还亮着灯呀。来份<b>三明治</b>。'],
+ [0,['umbrella'],'雨下大了……买把<b>透明雨伞</b>吧。'],
+ [1,['cup'],'明早交稿，再来杯<b>热咖啡</b>吧。'],
+ [3,['bento','milk'],'一份<b>照烧便当</b>，再加盒<b>草莓牛奶</b>。'],
+ [2,['umbrella','rice'],'给乘客备把<b>透明雨伞</b>，再要个<b>鲑鱼饭团</b>。'],
+ [4,['milk'],'睡不着，下来买盒<b>草莓牛奶</b>。'],
+ [1,['sand','cup'],'终于下班了！<b>三明治</b>和<b>热咖啡</b>，谢谢。'],
+ [2,['bento'],'刚送完最后一单，来份<b>照烧便当</b>吧。'],
+ [3,['rice'],'雨变小了，带个<b>鲑鱼饭团</b>回去。'],
+ [4,['cup'],'天快亮了。请给我一杯<b>热咖啡</b>。'],
+ [0,['sand','milk'],'早安！早餐要<b>三明治</b>和<b>草莓牛奶</b>。'],
+ [2,['cup','rice'],'收车啦，来杯<b>热咖啡</b>和一个<b>鲑鱼饭团</b>。']
+];
+let idx,stock,sold,cash,catChoice,served,revenue,tips,bought,ready,bonus,walkStart=0,walking=false,toastTimer,pourId,ac,volume,sound=false;
+const order=()=>orders[idx],isCat=()=>idx===8&&!catChoice,total=()=>order()[1].reduce((s,k)=>s+items[k][2],0),missing=()=>order()[1].filter(k=>!stock[k]),needs=()=>order()[1].includes('cup')&&!ready;
+icons.question=icons.help.replaceAll('w','k');
+function reset(){
+ idx=served=revenue=tips=bought=bonus=0;cash=1000;walking=ready=false;catChoice='';stock={};sold={};keys.forEach(k=>{sold[k]=0;stock[k]=items[k][3]});rebuild();update()
+}
+function update(){
+ $('cash').textContent=cash.toLocaleString('en-US');$('clock').textContent=String((22+(idx>>1))%24).padStart(2,'0')+':'+(idx%2?'30':'00');$('weather').textContent=idx>=5&&idx<12?'大雨':'小雨';
+ let end=idx===16,catNow=isCat(),id=catNow||end?5:order()[0],action;
+ $('who').textContent=catNow?'门口的小猫':end?'值班店员':people[id][0];
+ $('line').innerHTML=catNow?'喵……一只淋湿的小黑猫在门口探头。':end?'天亮啦，来看看今晚的收获吧。':order()[2].replaceAll('<b>','<strong>').replaceAll('</b>','</strong>');
+ use($('portrait'),()=>{grad(0,0,48,48,catNow?'#695995':'#e4a96d',catNow?'#fabf95':'#ffe6ac');if(catNow){c.scale(1.6,1.6);cat(14,29)}else human(23,69,id,false,0,true)});
+ if(end)action='营业结算';else if(catNow)action='去看看';else if(missing().length)action='补货';else if(needs())action='制作咖啡';else action='结账 '+ic('coin')+'<span class="num">'+(total()+bonus)+'</span>';
+ $('act').innerHTML=action;paintIcons($('act'));$('act').disabled=walking;
+ $('buy').disabled=$('brew').disabled=end||walking;$('ledger').disabled=walking;
+}
+function toast(msg){clearTimeout(toastTimer);$('tip').textContent=msg;$('tip').className='show';toastTimer=setTimeout(()=>$('tip').className='',1800)}
+function tone(a,b,d=.12){
+ if(!sound)return;[a,b].forEach((f,i)=>{if(!f)return;let o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+i*d;o.frequency.value=f;o.type='sine';o.connect(g);g.connect(volume);g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d*2);o.start(s);o.stop(s+d*2)})
+}
+$('sound').onclick=()=>{
+ if(!ac){let Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return toast('当前浏览器不支持音效');ac=new Audio();volume=ac.createGain();volume.connect(ac.destination);
+ let noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()-.5)*.11;
+ let src=ac.createBufferSource(),f=ac.createBiquadFilter();src.buffer=noise;src.loop=true;f.type='lowpass';f.frequency.value=1400;src.connect(f);f.connect(volume);src.start()}
+ sound=!sound;ac.resume();volume.gain.value=sound?1:0;icon($('sound').firstChild,sound?'audio':'mute');$('sound').title=sound?'关闭声音':'打开声音';$('sound').setAttribute('aria-label',$('sound').title);tone(660,880)
+};
+function next(msg){
+ if(msg)toast(msg);if([4,14].includes(idx))rebuild();
+ if(idx===16){walking=false;update();receipt();tone(523,784);return}
+ walking=!isCat()&&!reduce;walkStart=performance.now();update();
+ if(walking)setTimeout(()=>{walking=false;update();tone(740,988,.09)},965)
+}
+function checkout(){
+ if(walking)return;if(idx===16)return receipt();if(isCat())return kitty();if(missing().length)return shopPanel();if(needs())return coffee();
+ let gain=total()+bonus;cash+=gain;revenue+=total();tips+=bonus;served++;
+ for(let k of order()[1]){stock[k]--;sold[k]++}idx++;tone(1047,1319,.08);let message='收款 +'+gain+' 金币'+(bonus?' · 含 2 金币小费':'');ready=false;bonus=0;next(message)
+}
+function closeModal(){cancelAnimationFrame(pourId);M.close()}
+function modal(title,logo,body){
+ cancelAnimationFrame(pourId);
+ M.innerHTML='<div class="head"><div class="hgroup">'+ic(logo)+'<h2 id="heading">'+title+'</h2></div><button class="close" aria-label="关闭">×</button></div>'+body;
+ paintIcons(M);M.querySelector('.close').onclick=closeModal;if(!M.open)M.showModal();M.scrollTop=0
+}
+M.oncancel=()=>cancelAnimationFrame(pourId);M.onclick=e=>{let a=M.getBoundingClientRect();if(e.target===M&&(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom))closeModal()};
+function shopPanel(){
+ if(idx>=16||walking)return;
+ let lack=isCat()?[]:missing(),cart=Object.fromEntries(keys.map(k=>[k,lack.includes(k)?1:0])),cost=0;
+ modal('进货与库存','box','<p class="muted">'+(lack.length?'本单缺货，已选好所需商品。':'进货后自动上架，每种最多存放 9 件。')+'</p>'+keys.map(k=>{
+ let [name,buy,price]=items[k];return '<div class="row">'+ic(k)+'<div class="item">'+name+'<br><small>进价 '+buy+' · 售价 '+price+'</small></div><span class="stock '+(!stock[k]?'warn':'')+'">余 '+stock[k]+'</span><div class="step"><button data-dec="'+k+'" aria-label="减少'+name+'">−</button><span id="q'+k+'">0</span><button data-inc="'+k+'" aria-label="增加'+name+'">+</button></div></div>'}).join('')+'<p class="muted" style="margin-top:11px">热咖啡按份备料。打烊后，剩余便当计入损耗。</p><div class="foot"><div><small>持有 '+cash+' 金币</small><div class="sum" id="cost"></div></div><button class="btn" id="pay">确认进货</button></div>');
+ function sync(){cost=0;keys.forEach(k=>{cost+=cart[k]*items[k][1];$('q'+k).textContent=cart[k];M.querySelector('[data-dec="'+k+'"]').disabled=!cart[k];M.querySelector('[data-inc="'+k+'"]').disabled=cart[k]+stock[k]>=9});$('cost').textContent='合计 '+cost+' 金币';$('pay').disabled=!cost||cost>cash;$('pay').textContent=cost>cash?'金币不足':'确认进货'}
+ M.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{let k=b.dataset.inc||b.dataset.dec;cart[k]+=b.dataset.inc?1:-1;sync()});sync();
+ $('pay').onclick=()=>{if(!cost||cost>cash)return;keys.forEach(k=>stock[k]+=cart[k]);cash-=cost;bought+=cost;closeModal();update();tone(480,640);toast('已上架 · 支出 '+cost+' 金币')}
+}
+function coffee(){
+ if(walking||idx>=16)return;
+ if(isCat()||!order()[1].includes('cup')||ready){modal('咖啡机','cup','<p class="info">'+(ready?'咖啡做好了，快去结账吧。':'现在没有咖啡订单。顾客点单后，按下「开始注入」，在绿色区域停下可获得 2 金币小费。')+'</p><p class="info">剩余原料 <b>'+stock.cup+' 份</b></p><div class="foot"><button class="btn" id="ok">知道了</button></div>');$('ok').onclick=closeModal;return}
+ if(!stock.cup)return shopPanel();
+ modal('制作热咖啡','cup','<div id="pour"><div id="coffeeFill"></div><div id="target"></div></div><p class="center info" id="guide">液面到达<b>绿色区域</b>时停止，额外获得 2 金币小费。<br>错过也能正常出杯。</p><div class="foot"><button class="btn" id="go">开始注入</button></div>');
+ let start,level=0;
+ function finish(){cancelAnimationFrame(pourId);ready=true;bonus=level>=62&&level<=85?2:0;closeModal();update();toast(bonus?'完美出杯！小费 +2':'咖啡做好啦，可以结账了');tone(660,bonus?988:784)}
+ function pour(t){level=Math.min(100,Math.max(0,(t-start)/27));$('coffeeFill').style.height=level+'%';if(level>=100)finish();else pourId=requestAnimationFrame(pour)}
+ $('go').onclick=()=>{start=performance.now();$('go').textContent='停止注入';$('go').onclick=finish;pourId=requestAnimationFrame(pour)}
+}
+function kitty(){
+ modal('凌晨两点的访客','moon','<canvas id="catPic" width="40" height="34"></canvas><p class="info center">小黑猫抖落雨水，蹭了蹭你的鞋尖。<br>「喵……」</p><div class="foot"><button class="sub" id="towel">铺条干毛巾</button><button class="btn" id="food">喂猫粮 −3 金币</button></div>');
+ use($('catPic'),()=>cat(18,32));function choose(a){catChoice=a;if(a==='food')cash-=3;closeModal();tone(880,1047);next(a==='food'?'小猫吃饱了，留在了门边。':'小猫蜷在毛巾上，睡着了。')}
+ $('towel').onclick=()=>choose('towel');$('food').disabled=cash<3;$('food').onclick=()=>choose('food')
+}
+function receipt(){
+ let end=idx===16,cost=keys.reduce((a,k)=>a+sold[k]*items[k][1],0),waste=end?stock.bento*10:0,food=catChoice==='food'?3:0,profit=revenue+tips-cost-waste-food;
+ const row=(a,b)=>'<div><span>'+a+'</span><b>'+b+'</b></div>';
+ modal(end?'营业结算':'夜班账本','book','<div class="slip">'+row('第 1 夜 · '+$('clock').textContent,'接待 '+served+' 位')+'<div class="dash"></div>'+row('营业额','+'+revenue)+row('咖啡小费','+'+tips)+row('已售商品成本','−'+cost)+row('便当损耗','−'+waste)+row('猫粮支出','−'+food)+'<div class="dash"></div><section class="sum">'+row(end?'今晚净利润':'当前利润',(profit>=0?'+':'')+profit)+'</section></div><p class="muted">累计进货 '+bought+' 金币 · 库存售出时计入成本</p><div class="dash"></div>商品销量<div class="sales">'+keys.map(k=>'<div>'+ic(k)+items[k][0]+'<b>× '+sold[k]+'</b></div>').join('')+'</div>'+(catChoice?'<p class="muted">'+(catChoice==='food'?'吃饱的小黑猫在门口陪你值班。':'小黑猫在毛巾上睡得很香。')+'</p>':'')+'<div class="foot"><button class="btn" id="resume">'+(end?'再玩一晚':'继续营业')+'</button></div>');
+ $('resume').onclick=()=>{closeModal();if(end)reset()}
+}
+$('help').onclick=()=>{modal('夜班指南','moon','<p class="info"><b>22:00 至次日 06:00</b><br>接待 16 位顾客，每次结账推进半小时。你可以慢慢来，顾客会等你。</p><p class="info"><b>进货与收银</b><br>点货架或「进货」补充库存，点收银台或下方金色按钮完成订单。便当只保鲜一晚。</p><p class="info"><b>咖啡与小费</b><br>有人点咖啡时，点咖啡机开始注入，在绿色区域停下有小费。凌晨两点，记得看看门口。</p><div class="foot"><button class="btn" id="ok">知道了</button></div>');$('ok').onclick=closeModal};
+$('act').onclick=checkout;$('buy').onclick=shopPanel;$('brew').onclick=coffee;$('ledger').onclick=receipt;
+function hit(e){
+ let x=e.offsetX*view.w/W.clientWidth+view.l,y=e.offsetY*view.h/W.clientHeight+view.t;
+ if(y>152&&y<205&&x>93&&x<141)return coffee;
+ if(y>126&&y<254&&x>273&&x<395)return shopPanel;
+ if(y>146&&y<262&&x>90&&x<273||isCat()&&x>402&&x<502&&y>176&&y<266)return checkout
+}
+W.onpointermove=e=>W.style.cursor=hit(e)?'pointer':'default';W.onclick=e=>hit(e)?.();
+paintIcons();reset();window.addEventListener('resize',rebuild);requestAnimationFrame(render)
+</script>
+</body></html>
