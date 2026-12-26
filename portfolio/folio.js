@@ -118,3 +118,5 @@ document.querySelectorAll('[data-tool]').forEach(link=>link.addEventListener('cl
 }));
 $('#backToWorks').onclick=()=>toolBox.close();
 toolBox.addEventListener('click',e=>{if(e.target===toolBox)toolBox.close()});
+
+toolBox.addEventListener('close',()=>frame.contentWindow?.postMessage('folio-close',location.origin));
