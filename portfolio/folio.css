@@ -23,7 +23,7 @@ dialog{border:0;padding:0;background:white;color:var(--ink);width:min(880px,94vw
 .images .wide .thumb{aspect-ratio:16/9}
 .images .wide .thumb img,.images .card:not(.wide,.tall) .thumb img{height:100%;object-fit:cover;object-position:top left!important}
 .images .card:not(.wide,.tall) .thumb{aspect-ratio:1}
-.images .wide:has(img[src$="W2470.webp"]) .thumb,.images .wide:has(img[src$="W2438.webp"]) .thumb{aspect-ratio:2.04}
+.images .wide:has(img[src$="W2438.webp"]) .thumb{aspect-ratio:2.04}
 .paired{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:inherit}
 .paired>.wide{grid-column:1}
 .paired>.tall{grid-row:1/span 2}
